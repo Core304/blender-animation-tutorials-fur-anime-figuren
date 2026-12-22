@@ -82,6 +82,7 @@ Weitere GitHub-Projekte (nur Technik uebernommen, kein Code kopiert):
 | ra100/blender-claude-plugin | 8 Blender-Skills fuer den offiziellen Blender-MCP-Server | MIT |
 | YatharthJorwal/Blender101 | Szenenaufbau, Licht, Fertigstellung (eher realistisch) | MIT |
 | rotembab/claude-blender-integration | Add-on + MCP + Anleitungen | MIT |
+| madjin/vrm-samples | VRoid-Beispielfiguren; Grundkoerper von `blitzkrieger.py` ist HairSample_Male | je Datei; HairSample, Fumiriya, Shibu: CC0; AvatarSample_A/B/C: eigene Bedingungen |
 | pouheng/vrm_anime_shader | MToon in Anime-Shader fuer EEVEE umwandeln | MIT |
 | utagestudio/CyclesTooner | Toon-Look und Konturen in Cycles | GPL-3.0 |
 | bnpr/Malt | eigener NPR-Renderer fuer Blender | MIT |

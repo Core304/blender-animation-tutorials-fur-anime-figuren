@@ -284,6 +284,87 @@ def pose_loc(rig, bone, offset):
     return pb
 
 
+class Poser:
+    """Posen nach Zielen statt nach Winkeln: Knochen in Weltrichtungen zeigen lassen, Glieder zu Punkten fuehren.
+
+    Reihenfolge einhalten: erst Eltern, dann Kinder (Huefte, Wirbelsaeule, Kopf, Arme, Beine).
+    """
+    def __init__(self, rig, tips=None):
+        """tips: {knochen: kind}, falls die Knochenenden nicht zum naechsten Gelenk zeigen (VRM/VRoid)."""
+        self.rig, self.B, self.tips = rig, rig.data.bones, tips or {}
+        self.D, self.P = {}, {}
+        for b in self.B:                                  # Ausgangslage
+            self.D[b.name], self.P[b.name] = Quaternion(), b.head_local.copy()
+
+    def _refresh(self, b):
+        for c in self.B[b].children:
+            self.D[c.name] = self.D[b].copy()
+            self.P[c.name] = self.P[b] + self.D[b] @ (c.head_local - self.B[b].head_local)
+            pose_rot(self.rig, c.name, Quaternion())
+            self._refresh(c.name)
+
+    def world(self, b, D):
+        """D: Weltdrehung gegenueber der Ruhepose."""
+        par = self.B[b].parent
+        Dp = self.D[par.name] if par else Quaternion()
+        pose_rot(self.rig, b, Dp.inverted() @ D)
+        self.D[b] = D
+        self._refresh(b)
+
+    def turn(self, b, x=0, y=0, z=0):
+        """Drehung in Grad relativ zum Elternknochen, in Figur-Achsen."""
+        q = Quaternion((0, 0, 1), math.radians(z)) @ Quaternion((0, 1, 0), math.radians(y)) @ Quaternion((1, 0, 0), math.radians(x))
+        par = self.B[b].parent
+        self.world(b, (self.D[par.name] if par else Quaternion()) @ q)
+
+    def move(self, b, offset):
+        pose_loc(self.rig, b, offset)
+        self.P[b] = self.P[b] + Vector(offset)
+        self._refresh(b)
+
+    def tail(self, b):
+        return self.B[self.tips[b]].head_local if b in self.tips else self.B[b].tail_local
+
+    def rest_dir(self, b):
+        return (self.tail(b) - self.B[b].head_local).normalized()
+
+    def aim(self, b, direction, rest_up=None, up=None):
+        """Knochen zeigt in direction. rest_up -> up legt zusaetzlich die Verdrehung fest."""
+        r, t = self.rest_dir(b), Vector(direction).normalized()
+        if up is None:                                    # kuerzester Weg ab der Elternlage
+            par = self.B[b].parent
+            Dp = self.D[par.name] if par else Quaternion()
+            self.world(b, (Dp @ r).rotation_difference(t) @ Dp)
+            return
+        def frame(a, u):
+            u = Vector(u)
+            u = (u - a * u.dot(a)).normalized()
+            return Matrix((a, u, a.cross(u))).transposed()
+        self.world(b, (frame(t, up) @ frame(r, rest_up).transposed()).to_quaternion())
+
+    def reach(self, upper, lower, target, pole):
+        """Zwei-Knochen-IK: Ende von lower landet auf target, Gelenk knickt Richtung pole."""
+        A = self.P[upper]
+        l1 = (self.B[lower].head_local - self.B[upper].head_local).length
+        l2 = (self.tail(lower) - self.B[lower].head_local).length
+        v = Vector(target) - A
+        d = min(v.length, (l1 + l2) * .999)
+        n = v.normalized()
+        pol = Vector(pole)
+        pol = (pol - n * pol.dot(n)).normalized()
+        c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)
+        joint = A + n * l1 * c + pol * l1 * math.sqrt(max(0, 1 - c * c))
+        self.aim(upper, joint - A)
+        self.aim(lower, A + n * d - joint)
+
+    def key(self, frame, bones=None):
+        for pb in self.rig.pose.bones:
+            if bones is None or pb.name in bones:
+                pb.keyframe_insert('rotation_quaternion', frame=frame)
+                if pb.name in ('root', 'hips'):
+                    pb.keyframe_insert('location', frame=frame)
+
+
 # ---------------------------------------------------------------- Animation
 
 def channelbag(id_block):
