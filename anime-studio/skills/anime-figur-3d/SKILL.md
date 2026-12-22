@@ -32,7 +32,7 @@ bash ../../scripts/setup.sh                      # einmal pro Container
 
 1. **Vorlage klaeren**: Alter/Typ, Kopfzahl, Frisur, Kleidung, 3-5 Farben. Vorder- und Seitenansicht in gleicher Hoehe.
 2. **Proportion**: Chibi 2-3 Koepfe, stilisiert 5-6, erwachsen 7-8. Die Vorlage hat etwa 5.
-3. **Kopf**: runder Schaedel, schmales Kinn. Kinn deutlich vor den Hals ziehen, sonst verschwindet die Kinnlinie von vorn.
+3. **Kopf** (Technik: Skill `blender-modellieren`): runder Schaedel, schmales Kinn. Kinn deutlich vor den Hals ziehen, sonst verschwindet die Kinnlinie von vorn.
 4. **Augen**: Mitte knapp unter der Kopfmitte, etwa eine Augenbreite Abstand. Schichten: Weiss, dunkle Iris, helle Iris unten, Pupille, 2 Glanzpunkte (beide Augen gleiche Seite), dicke Oberwimper, feines Unterlid. Als flache Formen auf die Kopfflaeche projizieren.
 5. **Haare**: grosse Straehnen, die spitz auslaufen, entlang Bezier-Kurven vom Scheitel. Erst 5-7 Hauptformen, dann 2-3 kleine Ausreisser. Dahinter eine Kappe, damit keine Kopfhaut durchscheint.
 6. **Kleidung**: Rock/Jacke als eigene Netze; Falten nur dort, wo Zug entsteht.

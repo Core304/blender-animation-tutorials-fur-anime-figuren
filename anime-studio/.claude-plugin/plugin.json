@@ -1,5 +1,5 @@
 {
   "name": "anime-studio",
-  "version": "1.1.0",
-  "description": "Anime-Figuren in 3D und 2D mit Blender 5.x bauen, riggen, animieren, mit Effekten versehen und als Film ausgeben. Fuenf Skills plus getestete Python-Skripte."
+  "version": "1.2.0",
+  "description": "Anime-Figuren in 3D und 2D mit Blender 5.x modellieren, riggen, animieren, mit Effekten versehen und als Film ausgeben. Sechs Skills plus getestete Python-Skripte."
 }
