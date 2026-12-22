@@ -1,9 +1,42 @@
 ---
 name: anime-figur-2d
-description: 2D-Anime-Figuren und Zeichentrick mit Blender Grease Pencil bauen und animieren - Legetrick-Rig, ausgetauschte Augen- und Mundzeichnungen, Haare, Winken, Bild-fuer-Bild. Immer nutzen bei 2D-Figur, 2D-Animation, Zeichentrick, Manga-Look, Cut-out-Animation oder Grease Pencil.
+description: 2D-Anime-Figuren und Zeichentrick bauen und animieren, auch Attacken-Videos aus einem fertigen Figurenbild oder mit Blender Grease Pencil - Legetrick-Rig, ausgetauschte Augen- und Mundzeichnungen, Haare, Winken, Bild-fuer-Bild. Immer nutzen bei 2D-Figur, 2D-Animation, Zeichentrick, Manga-Look, Cut-out-Animation oder Grease Pencil.
 ---
 
-# Anime-Figur in 2D (Grease Pencil)
+# Anime-Figur in 2D
+
+## Zuerst: welcher Weg?
+
+Wer "2D, wie im echten Anime" will, meint kein 3D-Modell mit Cel-Shading. Auch ein abgepaustes 3D-Modell faellt als 3D auf.
+
+| Ausgangslage | Weg | Qualitaet |
+|---|---|---|
+| Fertiges Figurenbild vorhanden | **Bild in Ebenen zerlegen und animieren** (`ebenen.py`, `effekte2d.py`, `angriff_film.py`, `ton.py`) | am besten, Look bleibt genau der des Bildes |
+| Kein Bild | Figur aus Kurven zeichnen (`folie.py`, Beispiel `kaito.py`) | klarer Cartoon-Look, einfacher als gemalte Bilder |
+| Winken, Sprechen in Blender | Grease Pencil (`figur2d.py`, unten) | einfach |
+
+Falten, Haende und Schuhe auf dem Niveau moderner Key Visuals gelingen mit Kurven aus Code nicht. Das ehrlich sagen und nach einem Bild der Figur fragen: ganze Figur, einfarbiger Hintergrund, mindestens ein Arm frei vom Koerper.
+
+### Aus einem Bild ein Attacken-Video machen
+
+```bash
+pip install numpy opencv-python-headless
+python ebenen_beispiel.py bild.png held.npz          # Vorlage: Koordinaten fuer jedes Bild neu ablesen
+python angriff_film.py held.npz test 0 0 1 10,70,90  # erst einzelne Bilder ansehen
+python angriff_film.py held.npz voll 0 240           # dann alle, auf mehrere Prozesse verteilt
+python ton.py ton.wav                                # Klang, dann mit ffmpeg zusammenfuegen
+```
+
+1. **Freistellen:** Fuellung vom Rand her, nicht nach Farbe im ganzen Bild (weisse Kleidung!). Eingeschlossene Reste zwischen Beinen und Straehnen einzeln entfernen. Am Rand den alten Hintergrund aus den Pixeln herausrechnen.
+2. **Ebenen:** freier Unterarm extra, Schnitt genau an der Aermelkante. Fuer Nahaufnahmen Kopf und Faust 4-fach vergroessern (`gross`).
+3. **Bewegung ohne neue Zeichnungen:** Haar und Baender mit `welle`, Kamerafahrt, Ruetteln, `randlicht` in der Farbe des Effekts. Das Randlicht verbindet Figur und Szene.
+4. **Verwandlung:** Haar ueber seinen Tonwert umfaerben, wenige harte Stufen, dunkler Umriss. Sonst verschwimmt es vor dem Feuer.
+5. **Schnittfolge fuer 10 Sekunden:** Stand, Blick, Aufladen, Faust, Gesicht, Schlag mit Schwarz-Weiss-Einschlag, Strahl, Explosion, Schlussbild. Figur und Effekte auf Zweiern, Kamera auf Einern.
+6. **Pruefen:** kein abgeschnittener Kopf, kein schwebendes Gliedmass, Effekte reichen nicht unter die Fuesse, Blitze laufen an beiden Enden spitz aus.
+
+Bilder anderer nicht ungefragt veroeffentlichen: Figurenbild und Film nur auf Wunsch ins Repo legen.
+
+## Grease Pencil in Blender
 
 ## Schnellstart
 

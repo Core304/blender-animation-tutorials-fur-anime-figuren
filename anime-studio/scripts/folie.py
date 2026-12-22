@@ -53,7 +53,7 @@ class Folie:
         x, y, b = ausschnitt or (0, 0, w)
         self.k = w * ss / b
         self.M = np.array([[self.k, 0, -x * self.k], [0, self.k, -y * self.k], [0, 0, 1]], float)
-        self.stapel = []
+        self.stapel, self.wind = [], None                  # wind(x, y) -> (x, y): verbiegt Punkte, z.B. Stoff im Wind
         self.a = np.zeros((h * ss, w * ss), np.float32)
         self.c = np.zeros((h * ss, w * ss, 3), np.float32)
 
@@ -72,7 +72,8 @@ class Folie:
         self.M = self.stapel.pop()
 
     def _px(self, pts):
-        q = np.array([(p[0], p[1], 1) for p in pts], float) @ self.M.T
+        w = self.wind or (lambda x, y: (x, y))
+        q = np.array([(*w(p[0], p[1]), 1) for p in pts], float) @ self.M.T
         return q[:, :2]
 
     def maske(self, pts):

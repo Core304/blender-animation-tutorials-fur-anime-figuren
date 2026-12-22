@@ -164,9 +164,13 @@ def haare_vorn(f, H, S):
     strahne(f, (566, 176), (606, 338), (624, 154), S, .20, -.20)
 
 
-def kopf(f, wut=0., mund='grins', auf=1., H=HAAR, S=ROT):
+def kopf(f, wut=0., mund='grins', auf=1., H=HAAR, S=ROT, dreh=0, haarwind=None, schlucken=0):
+    """dreh: -1..1 = Kopf nach links/rechts gedreht (Gesicht wandert, ferne Haelfte wird schmaler)."""
+    alt = f.wind
+    f.wind = haarwind or alt
     with f.rein((602, 300), s=(.90, .88)):
         haare_hinten(f, H)
+    f.wind = alt
     # Ohren
     for X in (lambda p: p, lambda p: [(1200 - q[0], *q[1:]) for q in p]):
         f.form(X([(538, 336, 1), (522, 330), (514, 346), (520, 372), (534, 392, 1), (546, 380)]), HAUT, [X([(536, 342), (524, 344), (526, 364), (538, 378)])], linie=4.5)
@@ -174,9 +178,11 @@ def kopf(f, wut=0., mund='grins', auf=1., H=HAAR, S=ROT):
     g = f.form([(534, 270, 1), (531, 330), (536, 374), (546, 401 + kd * .4), (568, 430 + kd), (587, 446 + kd), (606, 447 + kd), (628, 431 + kd), (655, 402 + kd * .4), (664, 374), (669, 330), (666, 270, 1)], HAUT,
                [[(530, 290, 1), (530, 322), (556, 316), (580, 320), (604, 315), (640, 319), (672, 326, 1), (672, 280, 1)],                  # Haarschatten
                 [(672, 330, 1), (650, 366), (646, 398), (628, 420), (610, 432), (600, 470, 1), (650, 470, 1), (690, 380, 1)]], linie=5.5)
-    mitte, brauen = 596, []
+    mitte, brauen = 596 + 17 * dreh, []
+    zieh = lambda p: [(q[0] + 17 * dreh, *q[1:]) for q in p]
     for s in (-1, 1):
-        x = lambda u: mitte + s * u
+        eng = 1 - .20 * max(0, s * dreh)
+        x = lambda u: mitte + s * u * eng
         z = lambda y, u: y + wut * 7 * max(0, 1 - u / 40)       # Wut: innen tiefer
         auge = [(x(15), z(361, 10), 1), (x(22), z(349, 18)), (x(38), z(343, 36)), (x(54), 345), (x(60), 353, 1), (x(54), 367), (x(40), 371), (x(24), 368)]
         ym = 366
@@ -199,30 +205,30 @@ def kopf(f, wut=0., mund='grins', auf=1., H=HAAR, S=ROT):
         if wut > .5:
             f.strich([(x(4), 336), (x(7), 344), (x(5), 352)], 3, HL)
     # Nase, Narbe
-    f.form([(596, 366, 1), (609, 390), (606, 396, 1), (594, 397, 1)], (HAUT[1],) * 2, linie=0)
-    f.strich([(608, 386), (605, 396), (592, 397)], 4, HL)
-    f.strich([(545, 383), (557, 397)], 3, HL); f.strich([(552, 379), (564, 393)], 3, HL)
+    f.form(zieh([(596, 366, 1), (609, 390), (606, 396, 1), (594, 397, 1)]), (HAUT[1],) * 2, linie=0)
+    f.strich(zieh([(608, 386), (605, 396), (592, 397)]), 4, HL)
+    f.strich(zieh([(545, 383), (557, 397)]), 3, HL); f.strich(zieh([(552, 379), (564, 393)]), 3, HL)
     t = f.TUSCHE
     zahn = ('#FFFFFF', '#CFD2E8')
     if mund == 'zu':
-        f.strich([(578, 418), (592, 416), (606, 417), (618, 413)], 3.8)
+        f.strich(zieh([(578, 418), (592, 416), (606, 417), (618, 413)]), 3.8)
     elif mund == 'grins':                                   # schiefes Grinsen, eine Ecke hoch
-        q = glatt([(577, 414, 1), (598, 417), (621, 407, 1), (617, 418), (605, 425), (590, 423)])
+        q = glatt(zieh([(577, 414, 1), (598, 417), (621, 407, 1), (617, 418), (605, 425), (590, 423)]))
         m = f.form(q, zahn, [[(621, 407, 1), (610, 418), (590, 422), (630, 430, 1)]], linie=0)
         f.umriss(q, 3.2)
-        f.strich([(575, 411), (578, 415)], 2.6); f.strich([(619, 403), (625, 407), (624, 412)], 2.8, HL)
+        f.strich(zieh([(575, 411), (578, 415)]), 2.6); f.strich(zieh([(619, 403), (625, 407), (624, 412)]), 2.8, HL)
     elif mund == 'zaehne':                                  # zusammengebissen, kompakt
-        q = glatt([(579, 412, 1), (597, 410), (615, 412, 1), (618, 419), (612, 428), (597, 430), (582, 428), (576, 419)])
+        q = glatt(zieh([(579, 412, 1), (597, 410), (615, 412, 1), (618, 419), (612, 428), (597, 430), (582, 428), (576, 419)]))
         m = f.form(q, zahn, [[(574, 424), (597, 426), (620, 424), (618, 434), (576, 434)]], linie=0)
-        f.strich([(575, 420), (597, 419), (619, 420)], 1.7, '#5B5378', 1, 1, m)
+        f.strich(zieh([(575, 420), (597, 419), (619, 420)]), 1.7, '#5B5378', 1, 1, m)
         for u in (587, 597, 607):
-            f.strich([(u, 409), (u, 431)], 1.0, '#9A97B5', 1, 1, m)
-        f.umriss(q, 3.2); f.strich([(586, 438), (597, 440), (608, 438)], 2.4, HL)
+            f.strich(zieh([(u, 409), (u, 431)]), 1.0, '#9A97B5', 1, 1, m)
+        f.umriss(q, 3.2); f.strich(zieh([(586, 438), (597, 440), (608, 438)]), 2.4, HL)
     elif mund == 'schrei':
-        q = glatt([(577, 411, 1), (588, 407), (597, 409), (606, 407), (617, 411, 1), (617, 426), (610, 442), (597, 447), (584, 442), (577, 426)])
+        q = glatt(zieh([(577, 411, 1), (588, 407), (597, 409), (606, 407), (617, 411, 1), (617, 426), (610, 442), (597, 447), (584, 442), (577, 426)]))
         m = f.form(q, ('#7A1420',) * 2, linie=0)
-        f.auftragen(f.maske(glatt([(570, 400, 1), (624, 400, 1), (617, 417, 1), (597, 415), (577, 417, 1)])) * m, '#FFFFFF')
-        f.auftragen(f.maske(glatt([(580, 446), (586, 434), (597, 436), (608, 434), (614, 446), (597, 456)])) * m, '#EE7364')
+        f.auftragen(f.maske(glatt(zieh([(570, 400, 1), (624, 400, 1), (617, 417, 1), (597, 415), (577, 417, 1)]))) * m, '#FFFFFF')
+        f.auftragen(f.maske(glatt(zieh([(580, 446), (586, 434), (597, 436), (608, 434), (614, 446), (597, 456)]))) * m, '#EE7364')
         f.umriss(q, 3.6)
     # Oberkopf schliesst die Luecke zum Stirnband
     f.auftragen(f.maske(glatt([(533, 280, 1), (532, 240), (560, 186), (600, 170), (642, 186), (668, 240), (668, 280, 1), (600, 288)])), H[1])
@@ -238,9 +244,25 @@ def band(f):
     f.form([(690, 310, 1), (740, 372), (770, 440), (826, 500), (842, 566, 1), (812, 548), (786, 556, 1), (752, 480), (716, 410), (680, 340, 1)], ROT, [[(690, 340, 1), (736, 420), (776, 500), (842, 566, 1), (780, 580, 1), (680, 360, 1)]], linie=5.5)
 
 
-def kaito(f, **k):
+def flattern(t, x0, y0, staerke=1., laenge=300):
+    """Welle, die vom Ansatz (x0, y0) nach aussen laeuft und groesser wird."""
+    def w(x, y):
+        d = math.hypot(x - x0, y - y0)
+        k = min(1.4, d / laenge) ** 1.3 * staerke
+        return x + 10 * k * math.sin(d / 60 - t * 2 * math.pi), y + 26 * k * math.sin(d / 75 - t * 2 * math.pi + .8)
+    return w
+
+
+def kaito(f, t=None, wind=1., **k):
+    """t = Zeit im Windzyklus (0..1), None = Standbild."""
+    if t is not None:
+        f.wind = flattern(t, 600, 820, wind)
     hinten(f, None)
+    if t is not None:
+        f.wind = flattern(t + .3, 690, 320, wind, 200)
+        k['haarwind'] = lambda x, y: (x + 5 * wind * max(0, math.hypot(x - 600, y - 280) - 110) / 100 * math.sin(2 * math.pi * t + y / 80), y + 4 * wind * max(0, math.hypot(x - 600, y - 280) - 110) / 100 * math.cos(2 * math.pi * t + x / 70))
     band(f)
+    f.wind = None
     bein(f)
     arm(f, 1)
     arm(f, -1)
