@@ -51,6 +51,25 @@ Die Clips selbst liegen nicht im Repository: Sie gehoeren den Erstellern. Nachge
   - Regler im Video: Animation Speed 1.32, Bolt Amount 2, Point Amount 120, Thickness 0.03 m, Branch 1/2 Probability 0.348/0.455, Main Bolt Noise 120/0.06, Overall Noise 8.45/0.63.
   - `effekte.lightning()` ist ein eigener Nachbau ohne das Pack.
 
+## Nachgelesen am 22.12.2026
+Gelesen und in eigenen Worten eingearbeitet:
+- Yuuki.Y, Anime-Basismodell mit KI und Blender: https://zenn.dev/yy7613/articles/c150ef962ccc1f (Kopfmasse, Netzplan, Haare; beste Quelle fuer Anime-Koepfe)
+- VSQUAD, Face Topology Guide: https://vsquad.art/blog/articles/modeling-guide-to-achieving-good-face-topology/ (Ringe, Pole)
+- bryn (canmom), Motion blur & smears: https://canmom.art/animation/smears (Smear-Arten, mit Bildern)
+- Hazel Stagner, Cartoon/Anime Explosion: https://hazelstagner.gay/2025/03/20/vfx-study-cartoon-anime-explosion/ (Voronoi fuer Form, Farbe und Erosion)
+- Yelzkizi, Anime FX Tips: https://yelzkizi.org/anime-fx-blender-after-effects-tutorial/ (Ablauf, Bildanzahlen; Seite verkauft auch eigene Produkte)
+
+Nicht lesbar: learn-blender.org (Seite liefert ohne Browser keinen Text), ArtStation-Tutorial von Eduardo Braz zum Slash (Zugriff verweigert).
+
+Weitere GitHub-Projekte (nur Technik uebernommen, kein Code kopiert):
+| Projekt | Lizenz | Wofuer |
+|---|---|---|
+| https://github.com/Cray5TP/sakuga-fx | MIT | Schockbilder, Fokuslinien, Wackeln fuer fertige Videos, nur CPU |
+| https://github.com/riel-gab/hairmesh | GPL-3.0 | Anime-Haare aus Kurven, Blender 5.1+ |
+| https://github.com/SpectralVectors/GhibliGenerator | GPL-3.0 | Rauch, Explosion, Energie prozedural; von 2022, laeuft in 5.x vermutlich nicht ohne Anpassung |
+| https://github.com/OmooLab/OmooNodes | keine Lizenzdatei gefunden | Geometry-Nodes-Sammlung, vor Nutzung Lizenz klaeren |
+| https://github.com/agmmnn/awesome-blender | CC0 | grosse, aktuelle Linkliste (Rigging, NPR, Retopologie) |
+
 ## Referenz fuer den Stil
 - GDC-Vortrag "GuiltyGearXrd's Art Style: The X Factor Between 2D and 3D": https://gdcvault.com/play/1022031/GuiltyGearXrd-s-Art-Style-The - laut Zusammenfassungen: von Hand bearbeitete Normalen, Kontur als umgestuelpte Huelle, begrenzte Animation ohne weiche Zwischenbilder.
 

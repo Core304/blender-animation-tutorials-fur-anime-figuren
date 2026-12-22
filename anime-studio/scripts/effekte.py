@@ -1,4 +1,5 @@
-"""Stilisierte Anime-Effekte fuer Blender 5.x: Energiestrahl, Blitz, Feuerball (getestet mit 5.3.1).
+"""Stilisierte Anime-Effekte fuer Blender 5.x: Energiestrahl, Blitz, Feuerball,
+Schwerthieb, Explosion, Fokuslinien, Wackeln, Schockbilder (getestet mit 5.3.1).
 
 Beispiel:  python effekte.py --effekt strahl --out ./ausgabe
 In eigenen Szenen:  import effekte; o = effekte.beam(length=6); o.location = hand
@@ -341,11 +342,166 @@ def fireball(radius=.42, tail=3.2, name='Feuerball'):
     return root
 
 
+# ---------------------------------------------------------------- Schwerthieb
+
+def slash(radius=1.6, width=.42, sweep=4.0, start=1, dur=8, c=BLUE, name='Hieb'):
+    """Sichel in der XZ-Ebene. Vorderkante schnell, Ende reisst in Streifen auf (Alpha-Erosion)."""
+    N, M = 96, 10
+    vs, fs, uv = [], [], []
+    for i in range(N + 1):
+        u = i / N
+        w = width * math.sin(math.pi * min(1, u ** .8)) ** .8      # vorn und hinten spitz
+        for j in range(M + 1):
+            v = j / M
+            r, a = radius - w * v, sweep * (.5 - u)
+            vs.append((r * math.cos(a), 0, r * math.sin(a)))
+            uv.append((u, v, 0))
+    for i in range(N):
+        for j in range(M):
+            a = i * (M + 1) + j
+            fs.append((a, a + 1, a + M + 2, a + M + 1))
+    n = Nodes('Hieb')
+    p = n.add('ShaderNodeAttribute', attribute_name='streifen').outputs['Vector']
+    sep = n.add('ShaderNodeSeparateXYZ', {0: p})
+    u, v = sep.outputs[0], sep.outputs[1]
+    t = n.add('ShaderNodeValue')
+    t.outputs[0].driver_add('default_value').driver.expression = f'(frame-{start})/{dur}'
+    t = t.outputs[0]
+    nz = n.add('ShaderNodeTexNoise', {'Vector': n.add('ShaderNodeMapping', {'Vector': p, 'Scale': (.7, 9, 1)}).outputs[0], 'Scale': 1.5, 'Detail': 2.0}).outputs[0]
+    # nach ~40 % ganz da; die Aussenkante eilt voraus, dadurch ist die Spitze scharf
+    head = n.math('LESS_THAN', n.math('ADD', u, n.math('MULTIPLY', n.math('POWER', v, .6), .30)), n.math('MULTIPLY', t, 3.4))
+    rest = n.math('SUBTRACT', n.math('ADD', nz, n.math('MULTIPLY', u, .55)), n.math('MULTIPLY', v, .25))
+    keep = n.math('GREATER_THAN', rest, n.math('ADD', n.math('MULTIPLY', t, 1.15), -.05))       # Aufloesen von hinten und innen
+    live = n.math('MULTIPLY', n.math('GREATER_THAN', t, -.001), n.math('LESS_THAN', t, 1.0))
+    a = n.math('MULTIPLY', n.math('MULTIPLY', head, keep), live)
+    o = ak.mesh_object(name, vs, fs, n.finish(n.ramp(v, [(0, c['kern']), (.16, c['hell']), (.7, c['rand'])]), 2.6, a))
+    at = o.data.attributes.new('streifen', 'FLOAT_VECTOR', 'POINT')
+    for i, q in enumerate(uv):
+        at.data[i].vector = q
+    o.visible_shadow = False
+    return o
+
+
+# ---------------------------------------------------------------- Explosion und Rauch
+
+def explosion(radius=1.0, start=1, life=30, puffs=13, seed=3, name='Explosion'):
+    """Rauchballen: blitzschnell gross, dann langsam. Farbe kuehlt ab, Loecher fressen den Rauch auf."""
+    root, rnd = group(name), random.Random(seed)
+    k = f'max(0,(frame-{start})/{life})'
+    n = Nodes('Rauchball')
+    t = n.add('ShaderNodeValue')
+    t.outputs[0].driver_add('default_value').driver.expression = k
+    t = t.outputs[0]
+    pos = n.add('ShaderNodeTexCoord').outputs['Object']
+    rid = n.add('ShaderNodeObjectInfo').outputs['Random']
+    nz = n.add('ShaderNodeTexNoise', {'Vector': pos, 'W': n.math('MULTIPLY', rid, 20), 'Scale': 2.1, 'Detail': 2.0}, noise_dimensions='4D').outputs[0]
+    face = n.add('ShaderNodeLayerWeight', {'Blend': .5}).outputs['Facing']
+    # Hitze: innen und zu Beginn heiss
+    heat = n.math('ADD', n.math('ADD', n.math('MULTIPLY', t, 2.6), n.math('MULTIPLY', face, .38)), n.math('MULTIPLY', nz, .35))
+    fire = n.ramp(n.math('MULTIPLY', heat, .5), [(0, (1, .97, .75)), (.15, (1, .80, .16)), (.25, (1, .40, .05)), (.38, (.62, .10, .05)), (.50, (.20, .16, .20))], 'CONSTANT')
+    dif = n.add('ShaderNodeShaderToRGB', {0: n.add('ShaderNodeBsdfDiffuse', {0: (1, 1, 1, 1)}).outputs[0]}).outputs[0]
+    smoke = n.ramp(dif, [(0, (.17, .14, .19)), (.28, (.34, .30, .36)), (.62, (.58, .54, .58))], 'CONSTANT')
+    mix = n.add('ShaderNodeMix', {0: n.math('GREATER_THAN', heat, 1.0)}, data_type='RGBA')
+    n.t.links.new(fire, mix.inputs[6])
+    n.t.links.new(smoke, mix.inputs[7])
+    glow = n.math('ADD', 1.0, n.math('MULTIPLY', n.math('SUBTRACT', 1.0, heat, True), 2.2))
+    hole = n.math('GREATER_THAN', nz, n.math('MULTIPLY', n.math('SUBTRACT', t, .45, True), 1.45))
+    mat = n.finish(mix.outputs[2], glow, n.math('MULTIPLY', hole, n.math('GREATER_THAN', t, 0.0)))
+    tx = bpy.data.textures.new('Ballen', 'VORONOI')
+    tx.noise_scale = .55
+    for i in range(puffs):
+        if i:
+            d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), abs(rnd.gauss(0, 1)) * .8)).normalized()
+        else:
+            d = Vector((0, 0, 0))
+        s = radius * (rnd.uniform(.34, .56) if i else .72)
+        o = ak.mesh_object(f'{name}.{i}', *_ball(1), mat)
+        o.modifiers.new('Fein', 'SUBSURF').levels = 1
+        m = o.modifiers.new('Ballen', 'DISPLACE')
+        m.texture, m.strength, m.mid_level = tx, -.42, .35         # negativ: runde Beulen statt Dornen
+        o.rotation_euler = [rnd.uniform(0, 6.28) for _ in range(3)]
+        o.parent = root
+        ease = f'(1-(1-min(1,{k}*{rnd.uniform(2.6, 3.6):.2f}))**4)'
+        for ax in range(3):
+            o.driver_add('scale', ax).driver.expression = f'{s:.3f}*(0.12+0.88*{ease})*(1+0.25*{k})'
+            rise = f'+{radius * .35:.3f}*{k}' if ax == 2 else ''
+            o.driver_add('location', ax).driver.expression = f'{d[ax] * radius * .72:.3f}*{ease}{rise}'
+    return root
+
+
+# ---------------------------------------------------------------- Wucht: Linien, Wackeln, Schockbilder
+
+def focus_lines(cam, start=1, end=12, inner=.42, c=(1, 1, 1), name='Fokuslinien'):
+    """Linien zur Bildmitte auf einer Scheibe vor der Kamera; alle 2 Bilder neu."""
+    n = Nodes(name)
+    p = n.add('ShaderNodeAttribute', attribute_name='polar').outputs['Vector']
+    mp = n.add('ShaderNodeMapping', {'Vector': p, 'Scale': (.05, 1, 1)})
+    drive(mp.inputs['Location'], 'floor(frame/2)*3.7', 0)
+    nz = n.add('ShaderNodeTexNoise', {'Vector': mp.outputs[0], 'Scale': 26.0, 'Detail': 1.0}).outputs[0]
+    rad = n.add('ShaderNodeSeparateXYZ', {0: p}).outputs[0]
+    on = n.add('ShaderNodeValue')
+    on.outputs[0].driver_add('default_value').driver.expression = f'1 if frame>={start} and frame<={end} else 0'
+    edge = n.math('SUBTRACT', .80, n.math('MULTIPLY', n.math('SUBTRACT', rad, inner, True), .62))    # nach aussen dichter
+    a = n.math('MULTIPLY', n.math('MULTIPLY', n.math('GREATER_THAN', nz, edge), n.math('GREATER_THAN', rad, inner)), on.outputs[0])
+    dist = 1.0
+    r = dist * cam.data.sensor_width / cam.data.lens * .62
+    o = lathe_x(name, [(0, r * (i + .1) / 24) for i in range(25)], n.finish(ak.lin(c), 1.0, a), 256)
+    polar(o, r)
+    o.parent = cam
+    o.location, o.rotation_euler = (0, 0, -dist), (0, math.pi / 2, 0)
+    o.visible_shadow = False
+    return o
+
+
+def shake(cam, frame, amp=.017, decay=.78, n=10, seed=0):
+    """Kamerawackeln ueber Lens Shift: Ausschlag amp * decay^k, danach exakt zurueck auf null."""
+    rnd = random.Random(seed)
+    cam.data.keyframe_insert('shift_x', frame=frame - 1)
+    cam.data.keyframe_insert('shift_y', frame=frame - 1)
+    for k in range(n + 1):
+        a = rnd.uniform(0, 6.28)
+        r = 0 if k == n else amp * decay ** k
+        cam.data.shift_x, cam.data.shift_y = r * math.cos(a), r * math.sin(a)
+        cam.data.keyframe_insert('shift_x', frame=frame + k)
+        cam.data.keyframe_insert('shift_y', frame=frame + k)
+    ak.set_interpolation(cam.data, 'CONSTANT')
+
+
+def impact_frames(frame, n=4, threshold=.25):
+    """Schockbilder: Schwarz-Weiss-Silhouette und ihr Negativ im Wechsel. Nach bloom() aufrufen."""
+    g = bpy.context.scene.compositing_node_group
+    out = next(x for x in g.nodes if x.type == 'GROUP_OUTPUT')
+    rl = next(x for x in g.nodes if x.type == 'R_LAYERS')
+    src = out.inputs[0].links[0].from_socket
+    bw = g.nodes.new('CompositorNodeRGBToBW')
+    g.links.new(rl.outputs['Image'], bw.inputs[0])
+
+    def m(op, a, b):
+        x = g.nodes.new('ShaderNodeMath')
+        x.operation = op
+        for i, val in enumerate((a, b)):
+            if isinstance(val, bpy.types.NodeSocket):
+                g.links.new(val, x.inputs[i])
+            elif isinstance(val, str):
+                x.inputs[i].driver_add('default_value').driver.expression = val
+            else:
+                x.inputs[i].default_value = val
+        return x.outputs[0]
+    hell = m('GREATER_THAN', bw.outputs[0], threshold)
+    flip = m('ABSOLUTE', m('SUBTRACT', hell, f'(frame-{frame})%2'), 0.0)
+    mix = g.nodes.new('ShaderNodeMix')
+    mix.data_type = 'RGBA'
+    mix.inputs[0].driver_add('default_value').driver.expression = f'1 if frame>={frame} and frame<{frame + n} else 0'
+    g.links.new(src, mix.inputs[6])
+    g.links.new(flip, mix.inputs[7])
+    g.links.new(mix.outputs[2], out.inputs[0])
+
+
 # ---------------------------------------------------------------- Beispiel
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('--effekt', choices=['strahl', 'blitz', 'feuerball'], required=True)
+    p.add_argument('--effekt', choices=['strahl', 'blitz', 'feuerball', 'hieb', 'explosion', 'treffer'], required=True)
     p.add_argument('--out', default='./ausgabe')
     p.add_argument('--res', type=int, nargs=2, default=(960, 540))
     p.add_argument('--frames', type=int, default=48)
@@ -366,6 +522,20 @@ def main():
         ak.add_camera((0, -10, 1.8), (0, 0, 1.8), 50)
         bloom(1.0, .7)
         hold = 2
+    elif a.effekt == 'hieb':
+        o = slash(start=2)
+        o.rotation_euler = (.5, .35, 0)
+        ak.add_camera((.4, -9, .6), (.4, 0, 0), 60)
+        bloom(.8, .6)
+    elif a.effekt in ('explosion', 'treffer'):
+        ak.add_sun()
+        explosion(start=2)
+        cam = ak.add_camera((0, -7, .9), (0, 0, .25), 55)
+        bloom(.6, .6, .95)
+        if a.effekt == 'treffer':
+            focus_lines(cam, 2, 12)
+            shake(cam, 2)
+            impact_frames(3, 4)
     else:
         fireball()
         ak.add_camera((-1.15, -7.5, .5), (-1.15, 0, 0), 60)

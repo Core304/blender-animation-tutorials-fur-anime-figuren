@@ -11,7 +11,7 @@ Alles entsteht aus einfachen Netzen und animierten Shadern. Keine Simulation, ke
 
 ```bash
 ~/blender-venv/bin/python ../../scripts/effekte.py --effekt strahl --out ./ausgabe --still 4 7 10   # erst pruefen
-~/blender-venv/bin/python ../../scripts/effekte.py --effekt blitz --out ./ausgabe                   # oder feuerball
+~/blender-venv/bin/python ../../scripts/effekte.py --effekt blitz --out ./ausgabe                   # feuerball, hieb, explosion, treffer
 ```
 
 In einer eigenen Szene:
@@ -21,6 +21,9 @@ import effekte
 s = effekte.beam(length=6, radius=.13, c=effekte.BLUE); s.location = (0, -.3, 1.0)   # zeigt nach +X
 effekte.lightning(start, end, bolts=2, c=effekte.RED)
 effekte.fireball(radius=.42, tail=3.2)
+effekte.slash(radius=1.6, start=12, dur=8)             # Schwerthieb, Sichel in der XZ-Ebene
+effekte.explosion(radius=1.0, start=20, life=30)       # braucht eine Sonne fuer den Rauch
+effekte.focus_lines(cam, 20, 30); effekte.shake(cam, 20)
 effekte.bloom()        # einmal pro Szene, sonst fehlt das Leuchten
 ```
 
@@ -54,6 +57,33 @@ Hauptlinie zwischen Start und Ende immer wieder halbieren und seitlich versetzen
 ## Feuerball
 
 Tropfenform; Rauschen wandert nach hinten und wird um die Flugachse verdreht. Je weiter hinten, desto hoeher die Schwelle, so reissen Flammenzungen auf. Farbe folgt dem Abstand vom Kopf: Gelb, Orange, Rot, Dunkelrot. Darueber helle Schlieren auf einer groesseren Huelle und langgezogene Glut.
+
+## Schwerthieb
+
+Sichelflaeche mit zwei Koordinaten: entlang des Hiebs und quer dazu. Die Aussenkante eilt voraus, dadurch ist die Spitze scharf. Nach etwa 40 % der Zeit steht die ganze Sichel, dann frisst laengs gestrecktes Rauschen sie von hinten und innen auf (**Alpha-Erosion**: Muster groesser als eine steigende Schwelle). Aussen weiss, innen Effektfarbe. Dauer 6-8 Bilder.
+
+## Explosion und Rauch
+
+Ablauf: heller Blitz (1-2 Bilder), Feuerball waechst schlagartig, dann bremst er stark, Rauch quillt langsam und bekommt Loecher.
+- Mehrere Kugeln mit Voronoi-Displace; **negative Staerke** gibt runde Ballen, positive gibt Stacheln.
+- Dasselbe Rauschen steuert Form, Hitze und Loecher, dann wirkt alles wie ein Stoff.
+- Farbe in harten Stufen nach "Hitze" (Zeit + Rand + Rauschen): Weissgelb, Gelb, Orange, Dunkelrot, Rauch. Rauch als 3-Stufen-Toon mit Licht.
+- Dazu Druckwelle am Boden, Truemmer als kleine Wuerfel mit Drehung ("Yutapon-Wuerfel"), Staub, der laenger haengen bleibt. Nebeneffekte 1-3 Bilder nach dem Haupttreffer starten.
+- Feuer auf Einser, Rauch auf Zweier oder Vierer: Der Unterschied macht die Explosion schnell und den Rauch schwer.
+
+## Wucht: das Treffer-Rezept
+
+| Mittel | Richtwert |
+|---|---|
+| Ausholen | deutlich laenger als der Schlag; Schlag selbst 2-4 Bilder |
+| Smear | 1-2 Bilder, siehe `blender-animieren` |
+| Hit-Stop | Bild 2-3 Bilder einfrieren (Vorgabe in sakuga-fx: 3) |
+| Schockbilder | 1 Bild bei normalen, 2-4 bei grossen Treffern; Silhouette und Negativ im Wechsel, Linien je Bild neu. `effekte.impact_frames(bild, n)` nach `bloom()` |
+| Kamerawackeln | rund 10 Bilder, 1.7 % der Bildbreite, je Bild mal 0.78, am Ende exakt null |
+| Zoomstoss | 1.25-fach, klingt in 12 Bildern ab |
+| Fokuslinien | rund 12 Bilder, alle 2 Bilder neu, Mitte frei lassen |
+
+Sparsam einsetzen: Hat jeder Schlag Schockbilder, wirkt keiner. Schnelles Flackern kann bei Lichtempfindlichkeit Anfaelle ausloesen; kurz halten und bei Veroeffentlichung warnen.
 
 ## Einbau in eine Szene
 

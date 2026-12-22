@@ -68,3 +68,16 @@ Gute Animation entsteht aus klaren Posen und Timing. Kurven polieren rettet kein
 | Kein Gewicht | Down-Pose zu flach oder zu kurz |
 
 Skripte: `../../scripts/anime_kit.py`. Lernvideos: `../../references/quellen.md`.
+
+## Smear Frames
+
+Ein Smear verbindet zwei weit entfernte Posen, damit das Auge eine Bewegung sieht statt zweier Bilder.
+- Nur wenn Luecken entstehen: Ueberlappt die Silhouette von Bild zu Bild nicht mehr, braucht es einen Smear.
+- 1-2 Bilder lang, danach sofort zurueck zur sauberen Form. Bei jedem Bild verschmiert wirkt die Figur nur verformt.
+- Immer entlang des Bewegungsbogens, stark uebertreiben. Vor dem Aufprall strecken, beim Aufprall stauchen.
+- Drei Arten: **gestreckt** (Glied oder Waffe wird lang), **mehrfach** (2-4 Kopien, hinten einfacher), **gezackt** (Farbflaeche laeuft hinter der Form aus).
+- In 3D: Knochen fuer 1-2 Bilder entlang der Bewegung skalieren (Stretch), Kopien per Array mit Transparenz, oder eine Sichelflaeche wie `effekte.slash`. Bewegungsunschaerfe der Kamera dabei aus.
+
+## Rig pruefen, bevor animiert wird
+
+Fuenf Testposen ansehen: Arme hoch, Ellbogen gebeugt, Knie hoch, Hocke, Rumpf und Kopf gedreht. Schulter faellt ein: Gewicht zwischen Schluesselbein und Oberarm breiter verteilen, oder Hilfsknochen mit halber Oberarmdrehung (Copy Rotation 0.5). Ellbogen und Knie in Ruhe leicht beugen, sonst klappt IK in die falsche Richtung. Hoechstens 4 Knochen je Punkt, Summe 1.
