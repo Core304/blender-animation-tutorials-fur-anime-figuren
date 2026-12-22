@@ -9,7 +9,7 @@ description: Aus Blender-Figuren einen fertigen Anime-Clip machen - Storyboard, 
 2. **Storyboard**: je Einstellung ein grobes Bild, Dauer, Kamerabewegung.
 3. **Animatic**: Standbilder mit Ton im Schnittprogramm. Erst wenn das Timing stimmt, wird animiert.
 4. **Layout**: Kamera zuerst, dann Figur in die Kamera stellen. Brennweite 70-100 mm fuer Gesichter, 20-30 mm nur fuer Dynamik.
-5. **Figur und Animation**: Skills `anime-figur-3d`, `anime-figur-2d`, `blender-animieren`.
+5. **Figur und Animation**: Skills `anime-figur-3d`, `anime-figur-2d`, `blender-animieren`; Attacken und Magie: `anime-effekte`.
 6. **Licht je Einstellung**: Die Sonne so drehen, dass der Schatten im Gesicht gut aussieht. Physikalisch richtig ist zweitrangig; im Zweifel eigene Lampe nur fuer die Figur (Light Linking).
 7. **Hintergrund**: gemalter Look, weniger Kontrast und Saettigung als die Figur, keine harte Kontur. Vorder-, Mittel-, Hintergrund trennen.
 8. **Rendern** in Ebenen: Figur, Hintergrund, Effekte. Bildsequenz statt Video, damit ein Absturz nichts kostet.

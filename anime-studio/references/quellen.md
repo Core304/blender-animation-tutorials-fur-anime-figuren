@@ -43,6 +43,14 @@ Kennzeichnung: **getestet** = hier ausgefuehrt. **Titel** = Titel und Kanal uebe
 - Grease Pencil: Character Creation Part One: https://www.youtube.com/watch?v=ihp25wQyMMc
 - Rigging a Grease Pencil Character using Armatures (Playlist): https://www.youtube.com/playlist?list=PLCvvKqlIn2NJFELHy7mdDCnRtyzkhXB6P
 
+## Effekt-Vorlagen (TikTok-Clips vom Nutzer, 22.12.2026, Bild ausgewertet, Ton nicht)
+Die Clips selbst liegen nicht im Repository: Sie gehoeren den Erstellern. Nachgebaut ist die Technik, nicht das Material.
+- **Energiestrahl in 3 Schritten**, @sambamstudios (YouTube: SamBam Studios, @sambamproductions8883). Node-Werte im Bild lesbar, umgesetzt in `effekte.beam()`.
+- **Stilisierter Feuerball**, @sambamstudios. Zeigt nur Lagen und Ergebnis, keine Nodes; `effekte.fireball()` ist ein eigener Nachbau nach Augenmass.
+- **Free Addon Part 26: Lightning Arc**, @artinvader_. Stellt das "Dynamic VFX - Elemental Asset Pack" von SouthernShotty vor: laut Video Free Sample Pack 0 $ (Blitz + Circle-Array-Modifier), Essentials 9,99 $, voll 49 $. https://superhivemarket.com/products/blender-dynamic-vfx---elemental-asset-pack
+  - Regler im Video: Animation Speed 1.32, Bolt Amount 2, Point Amount 120, Thickness 0.03 m, Branch 1/2 Probability 0.348/0.455, Main Bolt Noise 120/0.06, Overall Noise 8.45/0.63.
+  - `effekte.lightning()` ist ein eigener Nachbau ohne das Pack.
+
 ## Referenz fuer den Stil
 - GDC-Vortrag "GuiltyGearXrd's Art Style: The X Factor Between 2D and 3D": https://gdcvault.com/play/1022031/GuiltyGearXrd-s-Art-Style-The - laut Zusammenfassungen: von Hand bearbeitete Normalen, Kontur als umgestuelpte Huelle, begrenzte Animation ohne weiche Zwischenbilder.
 
