@@ -19,9 +19,19 @@
 - **Ton:** keine Musik, nur Stimmen und Geräusche aus `ton/klang.py`.
 - **Alter** wird nie gesagt oder gezeigt. Witze kommen aus den Macken der Figuren.
 
+## Stand der Geschichte
+- **Ende Folge 1:** In Maschine 7 hängt ein Arbeitshemd mit dem Schild „WULFF“. Es klopft von innen.
+- **Ende Folge 2:** Wulff gewinnt die Skatrunde, also muss einer abschließen: Kuzey. Das Licht geht aus, Kuzey und Wulffs Schlüssel sind weg, die Tür wird von außen abgeschlossen. Auf dem Handy: „KUZEY IST DEM TISCH BEIGETRETEN.“
+- **Anfang Folge 3:** Kuzey ist draußen und hat den Schlüssel. Alle anderen sitzen in der Werkstatt fest.
+- **Läuft weiter:** Lars fasst sich an die Brille, wenn er etwas verschweigt. Erhan hatte recht (der Bube). Eitels Mitspieler heißt Horst.
+
 ## Eine Folge bauen
-1. Drehbuch und Regie in `film/folgeN.js` schreiben (Vorbild: `folge1.js`).
+Vorher `export FOLGE=folgeN`.
+1. Drehbuch und Regie in `film/folgeN.js` schreiben (Vorbild: `folge2.js`), mit `titel` und `naechste` für Titelbild und Abspann.
 2. Figuren formen: `modell/alle.sh` (nur nötig, wenn `build/` leer ist).
-3. Sätze sprechen und prüfen: `ton/sprich.py folgeN 0 1`, dann `ton/pruefe.py folgeN`.
-4. Zeitplan: `node film/stills.cjs build/st 270 plan`, Ton: `ton/mische.py`.
-5. Prüfbilder: `film/bogen.sh`, dann rendern: `python3 film/alles.py folgeN 4`.
+3. Sätze sprechen: `ton/sprich.py folgeN 0 1`. Braucht 10 GB Speicher, also nie neben dem Rendern.
+4. Sätze prüfen: zwei Hälften gleichzeitig mit `TEIL=0/2` und `TEIL=1/2 ton/pruefe.py folgeN`, danach einmal ohne `TEIL`. Einen bestimmten Take wählt man mit `id=take`.
+   Folge 2: `m7=1 g1=1 g6=1 m17=1 k10=1 k4=3 k9=1`.
+5. Rückblick aus der letzten Folge: `film/archiv.py folgeN folgeM`.
+6. Zeitplan: `node film/stills.cjs build/st 270 plan`, Ton: `ton/mische.py folgeN build/plan_folgeN.json build/ton/folgeN.wav`.
+7. Prüfbilder: `film/blatt.sh <name> <breite> <einstellung:stelle> …`, dann rendern: `python3 film/alles.py folgeN 4`.
