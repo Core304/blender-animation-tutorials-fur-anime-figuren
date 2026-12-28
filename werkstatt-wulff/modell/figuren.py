@@ -268,7 +268,7 @@ class Figur:
     def bart(s):
         c = s.c; T = c.get('bartdick', 1.); P = s.gridP; m = s.bartmaske(P)
         g = s.schale(m, .0175 * T * (1 + .5 * ss(-.11, -.17, P[..., 1]))); p, n = s.wurzeln(330, lambda q: np.where(q[..., 1] > -.168, s.bartmaske(q), 0) - .55, 0)
-        s.straehnen(g, p, n, lambda a: V(a[0] * 9 if a[1] > -.095 and abs(a[0]) < .055 else a[0] * .8, -1 if a[1] < -.09 or abs(a[0]) > .05 else -.35, .10), lambda a: .024 if a[1] > -.10 else .040 * T, lambda a: .0055 if a[1] > -.10 else .0085, lambda a: .010 if a[1] > -.10 else .0165 * T, k=.0045, wirr=.22, spitze=.3)
+        s.straehnen(g, p, n, lambda a: V(a[0] * 9 if a[1] > -.095 and abs(a[0]) < .055 else a[0] * .8, -1 if a[1] < -.09 or abs(a[0]) > .05 else -.35, .10), lambda a: .024 if a[1] > -.10 else .012 if a[1] < -.140 else .034 * T if abs(a[0]) > .065 else .016, lambda a: .0055 if a[1] > -.10 else .0085, lambda a: .010 if a[1] > -.10 else .0165 * T, k=.0045, wirr=.22, spitze=.3)
         # Mund freihalten
         x, y, z = P[..., 0], P[..., 1], P[..., 2]; lip = (np.sqrt((x / (MW * .97)) ** 2 + ((y - s.mund(x)) / .0125) ** 2) - 1) * .0125
         g.a = np.maximum(g.a, np.where(z > .05, -lip * s.k, -1))

@@ -19,7 +19,7 @@ export class Bild {
       vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       void main(){ vec3 c=texture2D(t,u).rgb; vec4 s=texture2D(w,u); float k=max(abs(coc(u)),s.a*.6); c=mix(c,s.rgb,smoothstep(.04,.20,k));
         vec3 b=texture2D(b0,u).rgb*.30+texture2D(b1,u).rgb*.26+texture2D(b2,u).rgb*.22+texture2D(b3,u).rgb*.16+texture2D(b4,u).rgb*.12; c+=b*glut*vec3(1.05,1.,.98);
-        c*=belicht*stich; vec2 q=(u-.5)*vec2(.80,1.); c*=1.-.62*smoothstep(.22,.82,length(q)); c=aces(c*.92); c.r=mix(c.r,min(c.r,c.g*.92),smoothstep(.02,.22,c.b-c.g)); float l=dot(c,vec3(.25,.65,.1));
+        c*=belicht*stich; vec2 q=(u-.5)*vec2(.80,1.); c*=1.-.62*smoothstep(.22,.82,length(q)); c=aces(c*.92); c.r=mix(c.r,min(c.r,c.g*.80),smoothstep(.10,.38,(c.b-c.g)/(c.b+.01))); float l=dot(c,vec3(.25,.65,.1));
         c+= (1.-smoothstep(0.,.45,l))*vec3(-.004,.006,.012); c=mix(vec3(l),c,1.12); c*=mix(vec3(.95,1.01,1.06),vec3(1.04,1.,.95),smoothstep(.1,.7,l)); c=pow(clamp(c,0.,1.),vec3(1./2.2));
         float g=h(floor(u*vec2(${W}.,${H}.)/1.35)+zeit*vec2(17.,31.))-.5; c+=g*.030*(1.-.5*l); c*=blende2; gl_FragColor=vec4(c,1.); }`, { t: null, w: null, b0: null, b1: null, b2: null, b3: null, b4: null, zeit: 0, belicht: 1, glut: 1, blende2: 1, stich: new T.Vector3(1, 1, 1), ...cu });
   }

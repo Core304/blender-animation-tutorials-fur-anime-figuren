@@ -1,0 +1,10 @@
+<!doctype html><style>@font-face{font-family:Montserrat;font-weight:900;src:url(/node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2)}body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type=module>
+import * as T from 'three'; import {halle} from '/film/halle.js'; import {Bild,kegel,staub} from '/film/bild.js';
+const Q=new URLSearchParams(location.search),W=+Q.get('w'),H=+Q.get('h'),zahl=(k,d)=>(Q.get(k)||d).split(',').map(Number);await document.fonts.load('900 40px Montserrat');
+const r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setSize(W,H,false);document.body.append(r.domElement);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
+const s=new T.Scene();s.background=new T.Color('#040a10');s.fog=new T.FogExp2('#0c2836',.075);const h=halle(),u=h.userData;s.add(h);u.il.intensity=+Q.get('il')||14;u.TU.rotation.y=-(+Q.get('auf')||0);
+const L=(c,i,p,z,a,sh,d=2)=>{const l=new T.SpotLight(c,i,0,a,.8,d);l.position.set(...p);l.target.position.set(...z);l.castShadow=!!sh;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0004;l.shadow.normalBias=.01;l.shadow.radius=2.5;s.add(l,l.target);return l};
+const t=+Q.get('hell')||1;L('#7fc6e8',9*t,[.6,5.2,3.5],[0,0,-1],.9,1,1);L('#4fb0de',70*t,[3.6,4.6,-4.8],[0,.6,-1],.9);L('#ffb878',40*t,[-2.4,4.2,-3.6],[0,1.6,-6],.8);s.add(new T.HemisphereLight('#4f8dab','#33281c',.55*t));s.add(staub(500,[[-2.5,.2,-5],[2.5,3.5,6]],'#bfe2f0'));
+const c=new T.PerspectiveCamera(+Q.get('fov')||40,W/H,.1,40);c.position.set(...zahl('c','0,1.5,4'));c.lookAt(...zahl('z','0,1.2,0'));const bild=new Bild(r,W,H),o={fokus:+Q.get('f')||3,blende:+Q.get('b')||.8,bild:3,belicht:1.2};bild.male(s,c,o);const px=new Uint8Array(4),g=r.getContext();g.readPixels(0,0,1,1,6408,5121,px);const t0=performance.now();bild.male(s,c,o);g.readPixels(0,0,1,1,6408,5121,px);console.warn('zeit',performance.now()-t0|0);window.fertig=1;
+</script>

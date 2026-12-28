@@ -1,0 +1,115 @@
+"""Alle Geraeusche der Serie, selbst erzeugt (keine Musik). klang(name) -> Mono-Signal, 48 kHz."""
+import numpy as np
+from scipy.signal import butter, sosfilt, fftconvolve
+SR = 48000; rng = np.random.default_rng(7)
+def T(d): return np.arange(int(d * SR)) / SR
+def R(d): return rng.standard_normal(int(d * SR))
+def bp(x, a, b, o=2): return sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x)
+def tp(x, f, o=2): return sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
+def hp(x, f, o=2): return sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x)
+def ab(t, k): return np.exp(-t * k)
+def ein(x, a=.004, e=.02): n, m = int(a * SR), int(e * SR); x = x.copy(); x[:n] *= np.linspace(0, 1, n); x[-m:] *= np.linspace(1, 0, m); return x
+def klingel(d, f, k, a=None): t = T(d); return sum((a[i] if a else 1 / (i + 1)) * np.sin(2 * np.pi * q * t + i) * ab(t, k * (1 + .35 * i)) for i, q in enumerate(f))
+def raum(d=1.6, k=4.2, f=5200): h = tp(R(d) * ab(T(d), k), f); h[:int(.012 * SR)] = 0; return h / np.sqrt((h ** 2).sum())
+HALL, KLEIN = raum(2.6, 2.6, 4200), raum(.5, 11, 6000)
+def hall(x, h, w): y = fftconvolve(np.concatenate([x, np.zeros(len(h))]), h); y = y[:len(x) + len(h)]; y[:len(x)] += x / max(w, 1e-3) if w else 0; return y * w
+def lege(d, *s):
+    x = np.zeros(int(d * SR))
+    for t, y, v in s: i = int(t * SR); n = min(len(y), len(x) - i); x[i:i + n] += y[:n] * v
+    return x
+def norm(x, p=.9): return x / (np.abs(x).max() + 1e-9) * p
+def tick(f=2500, k=140, d=.06): t = T(d); return np.sin(2 * np.pi * f * t) * ab(t, k) + bp(R(d), 1500, 9000) * ab(t, k * 1.6) * .5
+def metall(d, fs, k, stoss=.5): t = T(d); return klingel(d, fs, k) + bp(R(d), 300, 6000) * ab(t, 60) * stoss
+K = {}
+def k(f): K[f.__name__] = f; return f
+@k
+def wumm():
+    t = T(1.5); f = 38 + 60 * ab(t, 14); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * ab(t, 3.2); return hall(ein(np.tanh(1.8 * x) + .35 * tp(R(1.5), 260) * ab(t, 9) * 2 + .25 * bp(R(1.5), 90, 900) * ab(t, 16)), HALL, .30)
+@k
+def schnitt(): t = T(.22); return ein(bp(R(.22), 300, 2600) * np.sin(np.pi * np.minimum(t / .22, 1)) ** 2 * .4 + np.sin(2 * np.pi * 70 * t) * ab(t, 18) * .8) * .5
+@k
+def schwirr(): d = .55; t = T(d); x = R(d); y = sum(bp(x, 250 * 2 ** i, 420 * 2 ** i) * np.exp(-((t - .12 - i * .07) / .07) ** 2) for i in range(5)); return ein(y)
+@k
+def zisch():
+    d = 1.3; t = T(d); knack = tick(1500, 90, .08); z = hp(R(d), 3200) * (ab(t, 5.5) + .12 * ab(t, 1.6)) * np.minimum(t / .006, 1); bl = np.zeros(len(t))
+    for _ in range(60): i = rng.integers(int(.25 * SR), int(1.2 * SR)); q = tick(rng.uniform(2500, 6000), 400, .012); n = min(len(q), len(bl) - i); bl[i:i + n] += q[:n] * rng.uniform(.05, .22)
+    return ein(lege(d, (0, knack, .9), (.02, z, .55)) + bl, .001) + 0
+@k
+def schluck():
+    s = []
+    for i in range(3): t = T(.16); f = 230 + 330 * (t / .16) ** 2; s.append((.02 + i * .24, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / .16) ** 2 * .8 + tp(R(.16), 700) * np.sin(np.pi * t / .16) * .3, 1 - i * .15))
+    return lege(.85, *s)
+@k
+def karte(): t = T(.09); return ein(hp(R(.09), 1800) * ab(t, 55) * .8 + np.sin(2 * np.pi * 190 * t) * ab(t, 60), .001)
+@k
+def piep(): t = T(.11); b = np.sin(2 * np.pi * 2093 * t) * .5; return lege(.36, (0, ein(b), 1), (.17, ein(b), 1))
+@k
+def knister():
+    d = .55; x = np.zeros(int(d * SR))
+    for i in range(70): a = rng.integers(0, len(x) - 700); n = rng.integers(60, 600); x[a:a + n] += hp(R(n / SR + .001), 1500)[:n] * rng.uniform(.2, 1) * np.linspace(1, 0, n)
+    return ein(x + .5 * np.sign(np.sin(2 * np.pi * 100 * T(d))) * hp(R(d), 2500) * ab(T(d), 5))
+@k
+def kurzschluss(): d = 1.0; t = T(d); return hall(lege(d, (0, K['knister'](), 1.0), (0, tp(R(d), 900) * ab(t, 16) * 3, 1), (0, np.sin(2 * np.pi * np.cumsum(55 + 80 * ab(t, 20)) / SR) * ab(t, 7), 1.1), (.12, K['knister'](), .6), (.30, K['knister'](), .4)), KLEIN, .35)
+@k
+def ausfall(): d = 1.5; t = T(d); f = 100 * (1 - t / d) ** 1.4 + 18; p = 2 * np.pi * np.cumsum(f) / SR; return ein(tp(np.sin(p) + .5 * np.sin(2 * p) + .3 * np.sin(3 * p), 700) * (1 - t / d), .002)
+@k
+def klopfmetall(): return hall(lege(.6, (0, metall(.5, [310, 545, 830, 1240], 16), 1), (.21, metall(.4, [318, 552, 850, 1230], 18), .7)), HALL, .18)
+def schritt(h): t = T(.13); return tp(R(.13), 420 + 260 * h) * ab(t, 34) * 2.4 + hp(R(.13), 2600) * ab(t, 90) * .25
+@k
+def schritte(): return hall(lege(1.0, *[(i * .155 + rng.uniform(0, .01), schritt(i % 2), 1 - .08 * i) for i in range(6)]), HALL, .16)
+@k
+def mopp(): t = T(.5); return ein(lege(.62, (0, tp(R(.5), 1800) * ab(t, 13) * 1.4, 1), (0, np.sin(2 * np.pi * 95 * t) * ab(t, 30), .8), (.10, bp(R(.5), 700, 4200) * np.sin(np.pi * t / .5) ** 2, .25), (.02, klingel(.3, [410, 980], 30), .3)))
+@k
+def tuer():
+    d = 1.3; t = T(d); f = 380 + 90 * np.sin(2 * np.pi * 1.6 * t) + 60 * t; q = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (np.sin(2 * np.pi * 23 * t) > .3) * np.sin(np.pi * np.minimum(t / .8, 1)); return hall(lege(d, (0, tick(900, 60, .1), .8), (.10, bp(q, 500, 3000) * .22, 1), (.85, tp(R(.3), 380) * ab(T(.3), 20) * 3, .8)), KLEIN, .3)
+@k
+def flackern():
+    x = np.zeros(int(1.4 * SR))
+    for a in (0, .11, .26, .34, .58, .73, .95, 1.1): q = tick(3400, 200, .03) + 0; i = int(a * SR); x[i:i + len(q)] += q * .7; b = np.sin(2 * np.pi * 100 * T(.07)) * .25 + hp(R(.07), 4000) * .08; x[i:i + len(b)] += ein(b)
+    return x
+@k
+def klirren(): s = [(i * .043 + rng.uniform(0, .012), klingel(.25, [2650 + rng.uniform(-60, 60), 4120, 6230], 26), .7 * np.exp(-i * .10)) for i in range(18)]; return lege(1.1, *s)
+@k
+def kichern():
+    s = []
+    for v, f0 in enumerate((128, 152)):
+        for i in range(5): d = .10; t = T(d); f = f0 * (1.25 - .06 * i) * (1 - .8 * t); p = 2 * np.pi * np.cumsum(f) / SR; g = sum(np.sin(n * p) / n ** .7 for n in range(1, 22)); y = bp(g, 480, 900) + .8 * bp(g, 1100, 1700) + .5 * bp(R(d), 900, 3000); s.append((.02 + v * .07 + i * .155, y * np.sin(np.pi * t / d) ** 1.3, (.9 - .13 * i) * (.8 if v else 1)))
+    return hall(lege(1.0, *s), KLEIN, .3)
+@k
+def klack(): return hall(lege(.4, (0, tick(1100, 70, .1), 1), (.004, metall(.3, [180, 420, 1100], 30), .8), (.055, tick(2100, 110, .06), .5)), KLEIN, .35)
+@k
+def trommelan(): d = 2.6; t = T(d); f = 24 + 26 * np.minimum(t / 1.6, 1); p = 2 * np.pi * np.cumsum(f) / SR; x = sum(np.sin(n * p) / n for n in (1, 2, 3, 5)) * np.minimum(t / 1.2, 1); s = [(q, metall(.5, [96, 210, 355], 9), .8) for q in (.5, 1.25, 1.85, 2.3)]; return ein(hall(tp(x, 500) * .6 + lege(d, *s), HALL, .22), .05, .5)
+@k
+def trommelaus(): d = 1.5; t = T(d); f = 52 * (1 - t / d) ** .8 + 12; p = 2 * np.pi * np.cumsum(f) / SR; return ein(tp(sum(np.sin(n * p) / n for n in (1, 2, 3, 5)), 500) * (1 - t / d) ** .5 + lege(d, *[(q, metall(.4, [96, 210, 355], 10), .5) for q in (.2, .5, .95)]), .03, .3)
+@k
+def alarm(): d = 2.7; t = T(d); f = np.where((t * 1.114) % 1 < .5, 415, 330); p = 2 * np.pi * np.cumsum(f) / SR; x = tp(sum(np.sin(n * p) / n for n in (1, 3, 5, 7)), 2300); return ein(hall(x * .5, HALL, .25), .01, 1.5)
+@k
+def schaum(): d = 2.6; t = T(d); x = bp(R(d), 350, 5200) * (np.minimum(t / .06, 1) * ab(t, 1.5)) + .5 * tp(R(d), 300) * ab(t, 2.5) * 2; return ein(hall(x, HALL, .2) + 0, .01, .8)
+@k
+def blubb():
+    s = []
+    for i in range(16): d = rng.uniform(.03, .07); t = T(d); f = rng.uniform(420, 1100) * (1 + 7 * t); s.append((rng.uniform(0, .9), np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d), rng.uniform(.2, .8)))
+    return lege(1.1, *s)
+@k
+def schlag(): d = 1.2; t = T(d); return hall(lege(d, (0, np.sin(2 * np.pi * np.cumsum(48 + 70 * ab(t, 22)) / SR) * ab(t, 7), 1.2), (0, metall(d, [112, 187, 301, 466, 743], 7), .7), (0, tp(R(d), 1400) * ab(t, 30) * 2, 1), (.07, tick(1500, 60, .1), .5), (.16, klingel(.5, [890, 1340], 18), .25)), HALL, .42)
+@k
+def riegel(): return hall(lege(1.0, (0, metall(.5, [240, 512, 905, 1480], 12), 1), (.30, metall(.6, [150, 322, 610], 8), 1.1), (.31, tick(900, 60, .1), .8)), HALL, .3)
+@k
+def quietsch(): d = 2.0; t = T(d); f = 420 + 170 * np.sin(np.pi * t / d) + 25 * np.sin(2 * np.pi * 5.3 * t); p = 2 * np.pi * np.cumsum(f) / SR; x = (np.sin(p) + .5 * np.sin(2.01 * p) + .3 * np.sin(3.98 * p)) * (.55 + .45 * np.sin(2 * np.pi * 31 * t)) * np.sin(np.pi * t / d) ** .6; return hall(ein(x) * .5, HALL, .35)
+@k
+def dampf(): d = 3.0; t = T(d); return ein(hall(hp(bp(R(d), 700, 9000), 900) * np.minimum(t / .1, 1) * ab(t, 1.15), HALL, .2), .02, .8)
+@k
+def pling(): return hall(lege(1.0, (0, klingel(.9, [1318, 2637, 3950], 7), .8), (.09, klingel(.9, [1760, 3520, 5270], 7), .8)), KLEIN, .15)
+@k
+def plopp(): t = T(.12); return ein(np.sin(2 * np.pi * np.cumsum(380 + 900 * t / .12) / SR) * np.sin(np.pi * t / .12) ** 1.2)
+@k
+def klopf(): return hall(lege(.6, (0, metall(.5, [128, 243, 402, 688], 13), 1.1), (0, np.sin(2 * np.pi * 72 * T(.3)) * ab(T(.3), 18), 1)), HALL, .40)
+@k
+def abschalten(): return K['ausfall']()
+def bett(name, d):
+    """Raumton unter der Szene"""
+    x = tp(R(d), 220) * .5 + bp(R(d), 200, 1400) * .05; t = T(d)
+    if name == 'halle': x = tp(R(d), 160) * 1.1 + bp(R(d), 90, 700) * .10 + .035 * np.sin(2 * np.pi * 50 * t) + .02 * np.sin(2 * np.pi * 100 * t + 1)
+    else: x += .05 * np.sin(2 * np.pi * 100 * t) * (1 + .2 * np.sin(2 * np.pi * .3 * t)) + .02 * np.sin(2 * np.pi * 200 * t)
+    return x * .10
+def klang(n): return norm(np.asarray(K[n](), float))
