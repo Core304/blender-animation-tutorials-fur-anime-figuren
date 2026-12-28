@@ -36,4 +36,4 @@ for z in Z:
     rms = np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2)); y = y * (.11 / rms); y = np.tanh(y * 1.05) / 1.05; sf.write(f"{D}/{z['id']}.wav", y, 48000); h = np.sqrt(np.maximum(sosfiltfilt(butter(2, 11, fs=48000, output='sos'), y ** 2), 0)); h = np.clip(h / np.percentile(h, 93), 0, 1); hu = h[::800]
     out[z['id']] = {'dur': round(len(y) / 48000, 3), 'worte': wo, 'huelle': [round(float(v), 2) for v in hu]}
     print(f"{z['id']:4} {z['wer']:9} {g:.2f} {d:5.2f}s {os.path.basename(p):10} {' '.join(w[0] for w in ist)}", ' '.join(f'{a[0]:.2f}' for a in alle), flush=True)
-json.dump(C, open(cache, 'w')); json.dump(out, open('build/zeiten.json', 'w')); print('gesamt', round(sum(v['dur'] for v in out.values()), 1))
+json.dump(C, open(cache, 'w')); json.dump(out, open(f'build/zeiten_{folge}.json', 'w')); print('gesamt', round(sum(v['dur'] for v in out.values()), 1))

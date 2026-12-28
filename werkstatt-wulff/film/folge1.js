@@ -1,4 +1,5 @@
 // Folge 1: Maschine 7
+export const titel = 'FOLGE 1: MASCHINE 7', naechste = 'FOLGE 2: DER DRITTE MANN';
 const PI = Math.PI, kl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = x => { x = kl(x); return x * x * (3 - 2 * x); };
 const lauf = pt => { const h = 1 / 120, t0 = pt[0][0], a = [0]; const w = t => { let v = pt[0][1]; for (let i = 1; i < pt.length; i++) if (t > pt[i - 1][0]) { const [p, x] = pt[i - 1], [q, y] = pt[i]; v = x + (y - x) * kl((t - p) / (q - p)); } return v; }; const e = pt.at(-1)[0]; for (let t = t0; t < e; t += h) a.push(a.at(-1) + w(t) * h); return t => t <= t0 ? 0 : a[Math.min(((t - t0) / h) | 0, a.length - 1)] + Math.max(0, t - e) * pt.at(-1)[1]; };
 const z = (id, wer, text, art) => ({ id, wer, text, art });

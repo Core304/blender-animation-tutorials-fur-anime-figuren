@@ -106,6 +106,14 @@ def plopp(): t = T(.12); return ein(np.sin(2 * np.pi * np.cumsum(380 + 900 * t /
 def klopf(): return hall(lege(.6, (0, metall(.5, [128, 243, 402, 688], 13), 1.1), (0, np.sin(2 * np.pi * 72 * T(.3)) * ab(T(.3), 18), 1)), HALL, .40)
 @k
 def abschalten(): return K['ausfall']()
+@k
+def schloss(): s = lambda f: lege(.45, (0, tick(1500, 90, .08), .5), (.05, metall(.3, [f, f * 2.3, f * 4.1], 26), .9), (.055, np.sin(2 * np.pi * 85 * T(.12)) * ab(T(.12), 30), 1.1)); return hall(lege(1.6, (0, s(260), .8), (.16, bp(R(.35), 900, 4200) * np.sin(np.pi * T(.35) / .35) ** 2, .10), (.78, s(205), 1.1)), HALL, .25)
+@k
+def schluessel(): return lege(1.0, *[(a, klingel(.35, [2210 * q, 3570 * q, 5480 * q], 15), v) for a, q, v in ((0, 1, .8), (.07, 1.12, .5), (.15, .94, .6), (.27, 1.05, .35), (.44, 1.0, .22))])
+@k
+def tipp(): return lege(.2, (0, tick(1900, 160, .05), .7), (.002, np.sin(2 * np.pi * 240 * T(.06)) * ab(T(.06), 70), 1))
+@k
+def summen(): d = 2.4; t = T(d); return ein(tp(np.sign(np.sin(2 * np.pi * 50 * t)) * .5 + .3 * np.sin(2 * np.pi * 100 * t), 700) * (1 + .3 * np.sin(2 * np.pi * 7 * t)), .4, .5)
 def bett(name, d):
     """Raumton unter der Szene"""
     x = tp(R(d), 220) * .5 + bp(R(d), 200, 1400) * .05; t = T(d)

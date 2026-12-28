@@ -1,5 +1,5 @@
 #!/bin/bash
-# film/bogen.sh <name> <breite> einst...  -> build/st/<name>.jpg (Pruefbogen, 2 Prozesse)
+# FOLGE=folge2 film/bogen.sh <name> <breite> einst...  -> build/st/<name>.jpg (Pruefbogen, 2 Prozesse)
 cd "$(dirname "$0")/.."; n=$1; w=$2; shift 2; a=("$@"); h=$(( (${#a[@]}+1)/2 )); node film/stills.cjs build/st $w "${a[@]:0:$h}" 2>&1 | grep -v "GL Driver" & node film/stills.cjs build/st $w "${a[@]:$h}" 2>&1 | grep -v "GL Driver" & wait
 python3 - "$n" "$w" "$@" <<'P'
 import sys; from PIL import Image

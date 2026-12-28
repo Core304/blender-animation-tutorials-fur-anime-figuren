@@ -14,6 +14,6 @@ for t in range(int(von), int(von) + int(n)):
     offen = [z for z in Z if not os.path.exists(f"build/ton/{folge}/{z['id']}_{t}.wav")]
     while offen:
         g = [offen.pop(0)]
-        while offen and (len(g) + 1) * len(offen[0]['text']) <= 210: g.append(offen.pop(0))   # lange Saetze in kleinen Gruppen (Speicher)
+        while offen and len(g) < 3 and (len(g) + 1) * len(offen[0]['text']) <= 210: g.append(offen.pop(0))   # lange Saetze in kleinen Gruppen (Speicher)
         torch.manual_seed(1000 * t + len(offen)); w, sr = m.generate_voice_clone(text=[z['text'] for z in g], language=['German'] * len(g), voice_clone_prompt=[P[z['wer']] for z in g], max_new_tokens=40 + 2 * max(len(z['text']) for z in g))
         for z, x in zip(g, w): sf.write(f"build/ton/{folge}/{z['id']}_{t}.wav", x, sr); print(z['id'], t, round(len(x) / sr, 2), flush=True)

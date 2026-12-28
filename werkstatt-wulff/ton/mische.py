@@ -1,4 +1,4 @@
-"""Tonspur: Stimmen, Geraeusche, Raumton. python3 ton/mische.py folge1 build/st/plan.json build/ton/folge1.wav"""
+"""Tonspur: Stimmen, Geraeusche, Raumton. python3 ton/mische.py folge1 build/plan_folge1.json build/ton/folge1.wav"""
 import json, sys, numpy as np, soundfile as sf; from scipy.signal import fftconvolve, butter, sosfilt
 sys.path.insert(0, 'ton'); import klang as K
 folge, plan, ziel = sys.argv[1:]; P = json.load(open(plan)); SR = 48000; N = int((P['dauer'] + .5) * SR); st = np.zeros((N, 2)); ge = np.zeros((N, 2)); E = P['einst']
@@ -8,7 +8,7 @@ def rein(B, y, t, v=1, pan=0):
 setz = lambda t: next((e[4] for e in E if e[1] <= t < e[2]), '')
 for z in P['zeilen']:
     y, _ = sf.read(f"build/ton/{folge}/{z['id']}.wav"); y = sosfilt(butter(2, 70, 'high', fs=SR, output='sos'), y); h, w = (K.HALL, .055) if setz(z['t0'] + .1) == 'halle' else (K.KLEIN, .07); n = K.hall(y, h, w); n[:len(y)] += 0; rein(st, n, z['t0'])
-L = {'wumm': .75, 'schlag': .8, 'klack': .6, 'alarm': .16, 'schaum': .5, 'dampf': .32, 'kichern': .16, 'schritte': .4, 'karte': .22, 'piep': .12, 'pling': .30, 'plopp': .3, 'zisch': .42, 'schnitt': .30, 'schwirr': .35, 'mopp': .35, 'tuer': .38, 'flackern': .30, 'klirren': .22, 'knister': .35, 'kurzschluss': .6, 'ausfall': .4, 'trommelan': .35, 'trommelaus': .35, 'quietsch': .22, 'riegel': .6, 'klopf': .75, 'schluck': .35, 'klopfmetall': .3, 'blubb': .28}
+L = {'wumm': .75, 'schlag': .8, 'klack': .6, 'alarm': .16, 'schaum': .5, 'dampf': .32, 'kichern': .16, 'schritte': .4, 'karte': .22, 'piep': .12, 'pling': .30, 'plopp': .3, 'zisch': .42, 'schnitt': .30, 'schwirr': .35, 'mopp': .35, 'tuer': .38, 'flackern': .30, 'klirren': .22, 'knister': .35, 'kurzschluss': .6, 'ausfall': .4, 'trommelan': .35, 'trommelaus': .35, 'quietsch': .22, 'riegel': .6, 'klopf': .75, 'schluck': .35, 'klopfmetall': .3, 'blubb': .28, 'schloss': .7, 'schluessel': .30, 'tipp': .4, 'summen': .3}
 for t in P['toene']:
     if t['n'] not in ('halle', 'raum'): rein(ge, K.klang(t['n']), t['t'], t['v'] * L.get(t['n'], .4), t.get('pan', 0))
 i = 0
@@ -18,6 +18,6 @@ while i < len(E): # Raumton je Schauplatz am Stueck
     if E[i][4]: d = E[j][2] - E[i][1]; b = np.stack([K.ein(K.bett(E[i][4], d), .08, .10) for _ in 'LR'], 1); a = int(E[i][1] * SR); n = min(len(b), N - a); ge[a:a + n] += b[:n] * (1.0 if E[i][4] == 'halle' else .55)
     i = j + 1
 sp = np.convolve(np.abs(st).max(1), np.ones(4800) / 4800, 'same'); ge *= (1 - .45 * np.clip(sp / .05, 0, 1))[:, None]; x = st * 1.0 + ge
-aus = [e for e in E if e[0] == 's8']
+aus = [e for e in E if e[0] in ('s8', 'ende')]
 if aus: a = int((aus[0][2] - .42) * SR); m = np.ones(N); m[a:a + int(1.2 * SR)] = np.linspace(1, .0, int(1.2 * SR)) ** 2; m[a + int(1.2 * SR):] = 0; x = x * m[:, None] + 0
 x = np.tanh(x * 1.0); sf.write(ziel, x.astype(np.float32), SR); print('Dauer', round(N / SR, 1), 'Spitze', round(float(np.abs(x).max()), 2))
