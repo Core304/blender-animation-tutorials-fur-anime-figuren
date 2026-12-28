@@ -11,6 +11,6 @@ for z in Z:
     if z['wer'] not in P: P[z['wer']] = m.create_voice_clone_prompt(ref_audio=f"ton/stimmen/{z['wer']}.flac", ref_text=S[z['wer']][1])[0]
 Z.sort(key=lambda z: len(z['text']))
 for t in range(int(von), int(von) + int(n)):
-    for i in range(0, len(Z), 8):
-        g = Z[i:i + 8]; torch.manual_seed(1000 * t + i); w, sr = m.generate_voice_clone(text=[z['text'] for z in g], language=['German'] * len(g), voice_clone_prompt=[P[z['wer']] for z in g], max_new_tokens=260)
+    for i in range(0, len(Z), 5):
+        g = Z[i:i + 5]; torch.manual_seed(1000 * t + i); w, sr = m.generate_voice_clone(text=[z['text'] for z in g], language=['German'] * len(g), voice_clone_prompt=[P[z['wer']] for z in g], max_new_tokens=260)
         for z, x in zip(g, w): sf.write(f"build/ton/{folge}/{z['id']}_{t}.wav", x, sr); print(z['id'], t, round(len(x) / sr, 2), flush=True)

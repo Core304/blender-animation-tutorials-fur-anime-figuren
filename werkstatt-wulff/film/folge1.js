@@ -47,7 +47,7 @@ export const einst = [
   { n: 'h3', block: 'h', z: ['h3'], vor: .12, nach: .55, fig: ['kuehl'], k: { auf: 'kuehl', welt: 4.25, ab: 1.10, hoch: -.24, fov: 34 }, k2: { ab: .96 } },
   { n: 'h4', block: 'h', z: ['h4'], vor: .45, nach: .55, fig: ['finn'], k: { auf: 'finn', ab: 1.35, win: .55, hoch: -.05, fov: 36, vers: [0, -.12, 0] }, k2: { ab: 1.2 }, ton: [[.2, 'piep', .7]] },
   { n: 'h5', block: 'h', dauer: 2.0, fig: [], k: { pos: [-.05, 1.35, -2.0], ziel: [-.10, 1.62, -6], fov: 42 }, k2: { pos: [-.08, 1.45, -2.7] }, ton: [[.2, 'trommelan', 1]], blende: .5 },
-  { n: 'h5b', block: 'h', z: ['h5'], vor: .3, nach: .35, fig: ['finn', 'sebastian'], k: { auf: 'finn', welt: 3.72, ab: 1.05, hoch: -.05, fov: 34 } },
+  { n: 'h5b', block: 'h', z: ['h5'], vor: .3, nach: .35, fig: ['finn', 'sebastian'], k: { auf: 'finn', welt: 2.65, ab: 1.05, hoch: -.05, fov: 34 } },
   { n: 'h6', block: 'h', z: ['h6'], vor: .1, nach: .75, fig: ['jona', 'gino'], k: { auf: 'jona', zu: 'finn', ab: 1.12, win: -.40, hoch: -.06, fov: 34, vers: [.03, -.02, 0] }, k2: { ab: 1.02 }, ton: [[-.6, 'kichern', .6]] },
   { n: 'h7', block: 'h', z: ['h7'], vor: .1, nach: .2, fig: ['lars', 'jona'], k: { auf: 'lars', zu: 'kuehl', ab: 1.20, win: -.30, hoch: -.15, fov: 34 }, k2: { ab: .98 } },
   { n: 'h8', block: 'h', z: ['h8'], vor: .5, nach: .4, fig: ['kuehl', 'lars'], k: { auf: 'kuehl', ab: 1.12, welt: -2.35, hoch: -.18, fov: 40, vers: [0, -.10, 0], zeit: 1.6 }, k2: { ab: 1.04 }, ton: [[0, 'schritte', .6]] },
