@@ -140,6 +140,7 @@ class Figur:
         e = ell(p - np.stack([0 * x, .9 * x * x, 0 * x], -1), (0, MY, s.zm - .016), (MW, MH, .036))
         innen = ss(.0022, .0008, np.abs(e)) * ss(s.zm - .003, s.zm - .010, p[:, 2])
         tupf(lin('#3a0d10'), innen); s.innen = innen
+        if c.get('bartfarbe'): tupf(lin(c['bartfarbe']) * .85, .95 * ss(.35, .75, s.bartmaske(p, 1.0)))   # Haut unter dem Bart nicht durchblitzen lassen
         st = c.get('stoppel', 0) * s.bartmaske(p, 1.0); tupf(lin(c['haar']) * .8 + haut * .22, .62 * st)
         s.offen(v); mo = s.morphs(v, f, nn)
         # geschlossener Mund als Grundform
