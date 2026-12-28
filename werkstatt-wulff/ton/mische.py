@@ -8,7 +8,7 @@ def rein(B, y, t, v=1, pan=0):
 setz = lambda t: next((e[4] for e in E if e[1] <= t < e[2]), '')
 for z in P['zeilen']:
     y, _ = sf.read(f"build/ton/{folge}/{z['id']}.wav"); y = sosfilt(butter(2, 70, 'high', fs=SR, output='sos'), y); h, w = (K.HALL, .055) if setz(z['t0'] + .1) == 'halle' else (K.KLEIN, .07); n = K.hall(y, h, w); n[:len(y)] += 0; rein(st, n, z['t0'])
-L = {'wumm': .75, 'schlag': .8, 'klack': .6, 'alarm': .16, 'schaum': .5, 'dampf': .32, 'kichern': .16, 'schritte': .4, 'karte': .22, 'piep': .12, 'pling': .30, 'plopp': .3, 'zisch': .42, 'schnitt': .30, 'schwirr': .35, 'mopp': .35, 'tuer': .38, 'flackern': .30, 'klirren': .22, 'knister': .35, 'kurzschluss': .6, 'ausfall': .4, 'trommelan': .35, 'trommelaus': .35, 'quietsch': .22, 'riegel': .6, 'klopf': .75, 'schluck': .35, 'klopfmetall': .3, 'blubb': .28, 'schloss': .7, 'schluessel': .30, 'tipp': .4, 'summen': .3}
+L = {'wumm': .75, 'schlag': .8, 'klack': .6, 'alarm': .16, 'schaum': .5, 'dampf': .32, 'kichern': .16, 'schritte': .4, 'karte': .22, 'piep': .12, 'pling': .30, 'plopp': .3, 'zisch': .42, 'schnitt': .30, 'schwirr': .35, 'mopp': .35, 'tuer': .38, 'flackern': .30, 'klirren': .22, 'knister': .35, 'kurzschluss': .6, 'ausfall': .4, 'trommelan': .35, 'trommelaus': .35, 'quietsch': .22, 'riegel': .6, 'klopf': .75, 'schluck': .35, 'klopfmetall': .3, 'blubb': .28, 'schloss': .7, 'schluessel': .30, 'tipp': .4, 'summen': .15}
 for t in P['toene']:
     if t['n'] not in ('halle', 'raum'): rein(ge, K.klang(t['n']), t['t'], t['v'] * L.get(t['n'], .4), t.get('pan', 0))
 i = 0

@@ -1,9 +1,12 @@
-"""Verstaendlichkeit pruefen, besten Take waehlen, Wortzeiten und Huellkurve schreiben. /opt/tts/bin/python ton/pruefe.py folge1 [id=take ...]"""
+"""Verstaendlichkeit pruefen, besten Take waehlen, Wortzeiten und Huellkurve schreiben. /opt/tts/bin/python ton/pruefe.py folge1 [id=take ...]
+   Schneller: vorher nur anhoeren, in zwei Haelften gleichzeitig: TEIL=0/2 und TEIL=1/2"""
 import json, subprocess, sys, os, glob, re, difflib, numpy as np, soundfile as sf
 from scipy.signal import resample_poly, butter, sosfiltfilt
 from faster_whisper import WhisperModel
 folge, *fest = sys.argv[1:]; fest = dict(f.split('=') for f in fest); Z = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f"import('{os.getcwd()}/film/{folge}.js').then(m=>console.log(JSON.stringify(m.zeilen)))"]))
-W = WhisperModel('/opt/modelle/whisper', device='cpu', compute_type='int8', cpu_threads=4); D = f'build/ton/{folge}'; cache = f'{D}/gehoert.json'; C = json.load(open(cache)) if os.path.exists(cache) else {}
+W = WhisperModel('/opt/modelle/whisper', device='cpu', compute_type='int8', cpu_threads=2 if os.environ.get('TEIL') else 4); D = f'build/ton/{folge}'; cache = f'{D}/gehoert.json'; TEIL = os.environ.get('TEIL'); C = {}
+for q in sorted(glob.glob(f'{D}/gehoert*.json')): C.update(json.load(open(q)))
+if TEIL: i, n = map(int, TEIL.split('/')); Z = Z[i::n]; cache = f'{D}/gehoert_{i}.json'
 ZAHL = {'97': 'siebenundneunzig', '1997': 'siebenundneunzig', '412': 'vierhundertzwölf', '7': 'sieben', '18': 'achtzehn', '20': 'zwanzig', '1': 'eins', '2': 'zwei', '10': 'zehn', '3': 'drei', '6': 'sechs', '0': 'null', 'wulf': 'wulff', 'wolf': 'wulff', 'kühl': 'kühl', 'habs': 'habs'}
 nz = lambda w: (lambda q: ZAHL.get(q, q))(re.sub(r"[^\wäöüß]", '', w.lower()))
 def lies(p):
@@ -16,7 +19,7 @@ for z in Z:
     for p in sorted(glob.glob(f"{D}/{z['id']}_*.wav")):
         x, sr = lies(p); y = schneide(x, sr); k = os.path.basename(p) + str(os.path.getmtime(p))
         if k not in C:
-            s, _ = W.transcribe(resample_poly(y, 1, 3).astype(np.float32), language='de', word_timestamps=True, beam_size=5, initial_prompt='Muruck. Wulff. Herr Kühl. Eitel, Kuzey, Gino, Skat.', condition_on_previous_text=False); C[k] = [[w.word.strip(), w.start, w.end] for q in s for w in q.words]
+            s, _ = W.transcribe(resample_poly(y, 1, 3).astype(np.float32), language='de', word_timestamps=True, beam_size=5, initial_prompt='Muruck. Wulff. Herr Kühl. Eitel, Kuzey, Gino, Skat.', condition_on_previous_text=False); C[k] = [[w.word.strip(), w.start, w.end] for q in s for w in q.words]; json.dump(C, open(cache + '.neu', 'w')); os.replace(cache + '.neu', cache)
         ist = C[k]; ih = [nz(w[0]) for w in ist]; g = difflib.SequenceMatcher(None, ' '.join(sn), ' '.join(ih)).ratio(); alle.append((g, len(y) / sr, p, y, ist, ih))
     if not alle: continue
     med = np.median([a[1] for a in alle]); ma = re.compile(r'_(\d+)\.wav$'); b = next((a for a in alle if ma.search(a[2])[1] == fest.get(z['id'])), None) or max(alle, key=lambda a: a[0] - .12 * abs(a[1] / med - 1)); g, d, p, y, ist, ih = b
@@ -36,4 +39,5 @@ for z in Z:
     rms = np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2)); y = y * (.11 / rms); y = np.tanh(y * 1.05) / 1.05; sf.write(f"{D}/{z['id']}.wav", y, 48000); h = np.sqrt(np.maximum(sosfiltfilt(butter(2, 11, fs=48000, output='sos'), y ** 2), 0)); h = np.clip(h / np.percentile(h, 93), 0, 1); hu = h[::800]
     out[z['id']] = {'dur': round(len(y) / 48000, 3), 'worte': wo, 'huelle': [round(float(v), 2) for v in hu]}
     print(f"{z['id']:4} {z['wer']:9} {g:.2f} {d:5.2f}s {os.path.basename(p):10} {' '.join(w[0] for w in ist)}", ' '.join(f'{a[0]:.2f}' for a in alle), flush=True)
+if TEIL: sys.exit()
 json.dump(C, open(cache, 'w')); json.dump(out, open(f'build/zeiten_{folge}.json', 'w')); print('gesamt', round(sum(v['dur'] for v in out.values()), 1))
