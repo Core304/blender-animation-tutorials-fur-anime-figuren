@@ -41,7 +41,8 @@ export const einst = [
   { n: 'w14a', block: 'w', dauer: 1.1, fig: ['jona', 'sebastian', 'lars'], k: { auf: ['jona', 'lars'], welt: .25, ab: 1.9, hoch: -.05, fov: 36 }, fokus: 'jona', tiefe: .5, blende: .6 },
   { n: 'w14', block: 'w', z: ['w14'], vor: .3, nach: .6, fig: ['erhan'], k: { auf: 'erhan', ab: .92, win: .05, hoch: -.10, fov: 32 }, k2: { ab: .84 } },
   // ---- Halle ----
-  { n: 'h1', block: 'h', z: ['h1'], vor: 2.0, nach: .25, zeit: ['22:47', 'WASCHHALLE'], k: { pos: [.35, 1.62, .9], ziel: [0, 1.35, -5.2], fov: 46 }, k2: { pos: [.18, 1.55, .1] }, scharf: 4, fokus: 'kuehl', blende: .4, tiefe: 1, licht: { fuell: .25 }, ton: [[0, 'halle'], [.1, 'schritte', .7], [1.2, 'wumm', .6]] },
+  { n: 'h1', block: 'h', dauer: 2.7, zeit: ['22:47', 'WASCHHALLE'], k: { pos: [.35, 1.62, .9], ziel: [0, 1.35, -5.2], fov: 46 }, k2: { pos: [.18, 1.55, .1] }, scharf: 4, fokus: 'kuehl', blende: .4, tiefe: 1, licht: { fuell: .25 }, ton: [[0, 'halle'], [.1, 'schritte', .7], [1.2, 'wumm', .6]] },
+  { n: 'h1b', block: 'h', z: ['h1'], vor: .1, nach: .2, fig: ['kuehl', 'jona'], k: { auf: 'kuehl', welt: 3.30, ab: 1.22, hoch: -.24, fov: 36, vers: [0, -.02, 0] }, k2: { ab: 1.08, welt: 3.18 } },
   { n: 'h2', block: 'h', z: ['h2'], vor: .15, nach: .2, fig: ['sebastian', 'kuehl', 'jona'], k: { auf: ['kuehl', 'sebastian'], welt: 3.05, ab: 1.90, hoch: -.10, fov: 44 }, fokus: 'sebastian', licht: { fuell: 1.2 } },
   { n: 'h3', block: 'h', z: ['h3'], vor: .12, nach: .55, fig: ['kuehl'], k: { auf: 'kuehl', welt: 4.25, ab: 1.10, hoch: -.24, fov: 34 }, k2: { ab: .96 } },
   { n: 'h4', block: 'h', z: ['h4'], vor: .45, nach: .55, fig: ['finn'], k: { auf: 'finn', ab: 1.35, win: .55, hoch: -.05, fov: 36, vers: [0, -.12, 0] }, k2: { ab: 1.2 }, ton: [[.2, 'piep', .7]] },

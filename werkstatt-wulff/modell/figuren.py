@@ -88,6 +88,7 @@ class Figur:
         nase = smin(nase, kegel(Q, (0, .004, .128 + n['L'] * .42 + n['hump']), (0, -.040 - n['drop'], zt), .0155 * n['w'], n['tip'] * .92), .012)
         nase = smin(nase, ell(Q, (0, -.041 - n['drop'], zt), (n['tip'] * n['w'], n['tip'] * .92, n['tip'])), .010)
         nase = smin(nase, ell(Q, (.0195 * n['w'], -.048 - n['drop'] * .4, .121 + n['L'] * .25), (.0125 * n['w'], .0125, .017)), .010)
+        if n['L'] > .08: nase = smin(nase, kegel(Q, (0, -.034, .118), (0, -.034 - n['drop'], zt - .012), .0165, n['tip'] * .80), .014); nase = smin(nase, kegel(Q, (0, .016, .112), (0, -.012, zt - .030), .0150, .0150), .014); nase = smin(nase, kegel(Q, (0, -.010, .112), (0, -.024, zt - .024), .0150, .0145), .014)   # lange Nase: geschlossen bis zur Lippe
         a = smin(a, nase, .016)
         a = smax(a, -ell(Q, (.0105 * n['w'], -.062 - n['drop'] * .8, .124 + n['L'] * .42), (.0058, .006, .009)), .004)  # Nasenloecher
         # Ohren
@@ -269,6 +270,7 @@ class Figur:
         c = s.c; T = c.get('bartdick', 1.); P = s.gridP; m = s.bartmaske(P)
         g = s.schale(m, .0175 * T * (1 + .5 * ss(-.11, -.17, P[..., 1]))); p, n = s.wurzeln(330, lambda q: np.where(q[..., 1] > -.168, s.bartmaske(q), 0) - .55, 0)
         s.straehnen(g, p, n, lambda a: V(a[0] * 9 if a[1] > -.095 and abs(a[0]) < .055 else a[0] * .8, -1 if a[1] < -.09 or abs(a[0]) > .05 else -.35, .10), lambda a: .024 if a[1] > -.10 else .012 if a[1] < -.140 else .034 * T if abs(a[0]) > .065 else .016, lambda a: .0055 if a[1] > -.10 else .0085, lambda a: .010 if a[1] > -.10 else .0165 * T, k=.0045, wirr=.22, spitze=.3)
+        lim = (.0175 * T * m + .010 - .007) * s.k; unten = ss(-.135, -.155, P[..., 1]); g.a = np.where(unten > 0, np.maximum(g.a, s.sk.a - lim * unten - .05 * (1 - unten)), g.a).astype(np.float32)   # keine Zotteln unter dem Kinn
         # Mund freihalten
         x, y, z = P[..., 0], P[..., 1], P[..., 2]; lip = (np.sqrt((x / (MW * .97)) ** 2 + ((y - s.mund(x)) / .0125) ** 2) - 1) * .0125
         g.a = np.maximum(g.a, np.where(z > .05, -lip * s.k, -1))
@@ -411,6 +413,7 @@ class Figur:
             w[f'f{i}aL'] = a0 - b0; w[f'f{i}bL'] = b0; rest = rest - a0
         w['handL'] = rest; W = s.welt(L); R = np.stack([s.n, -s.a, V(0, 0, 1)]); N = nn @ R
         ao = s.ao_eigen(fe, v, nn)
+        weg = S < (LW - .085 if c.get('anzug') or s.name == 'kuehl' else .185 * s.y(1) - .055); f = f[~weg[f].all(1)]; u, f = np.unique(f, return_inverse=True); f = f.reshape(-1, 3); W, N, col, ao = W[u], N[u], col[u], ao[u]; w = {k_: q_[u] for k_, q_ in w.items()}   # Arm unter dem Aermel weglassen
         s.teil('armL', 'haut', W, f, N, col, w, ao=ao); s.teil('armR', 'haut', W * V(-1, 1, 1), f[:, ::-1], N * V(-1, 1, 1), col, {k.replace('L', 'R') if k.endswith('L') else k: q for k, q in w.items()}, ao=ao)
     def ao_eigen(s, fe, v, n):
         o = 0

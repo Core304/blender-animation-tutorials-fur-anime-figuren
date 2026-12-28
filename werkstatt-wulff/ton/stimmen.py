@@ -19,7 +19,10 @@ if __name__ == '__main__':
     from qwen_tts import Qwen3TTSModel
     n = int(sys.argv[1]); namen = sys.argv[2:] or list(S); torch.set_num_threads(4)
     m = Qwen3TTSModel.from_pretrained('/opt/modelle/design', device_map='cpu', dtype=torch.float32)
+    import time
     for i in range(n):
-        torch.manual_seed(100 + i)
-        w, sr = m.generate_voice_design(text=[S[k][1] for k in namen], language=['German'] * len(namen), instruct=[S[k][0] + B for k in namen], max_new_tokens=400)
-        for k, x in zip(namen, w): sf.write(f'build/ton/design/{k}_{i}.wav', x, sr); print(k, i, round(len(x) / sr, 1), flush=True)
+        for a in range(0, len(namen), 3):
+            g = [k for k in namen[a:a + 3] if not __import__('os').path.exists(f'build/ton/design/{k}_{i}.wav')]; t0 = time.time()
+            if not g: continue
+            torch.manual_seed(100 + i); w, sr = m.generate_voice_design(text=[S[k][1] for k in g], language=['German'] * len(g), instruct=[S[k][0] + B for k in g], max_new_tokens=190)
+            for k, x in zip(g, w): sf.write(f'build/ton/design/{k}_{i}.wav', x, sr); print(k, i, round(len(x) / sr, 1), round(time.time() - t0), flush=True)

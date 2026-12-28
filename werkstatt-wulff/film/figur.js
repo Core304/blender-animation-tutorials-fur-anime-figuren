@@ -35,6 +35,8 @@ export async function lade(name) {
   const [info, buf] = await Promise.all([fetch(`/build/${name}.json`).then(r => r.json()), fetch(`/build/${name}.bin`).then(r => r.arrayBuffer())]); return new Figur(info, buf);
 }
 export class Figur {
+  // leichtes Netz fuer Figuren, die weiter weg stehen
+  netz(leicht) { for (const m of Object.values(this.meshes)) m.userData.netz?.(leicht); }
   constructor(I, buf) {
     this.I = I; this.name = I.name; this.k = I.k; this.wurzel = new T.Group(); const B = this.B = {}, J = this.J = {}, bones = [];
     for (const k of I.knochen) { const b = new T.Bone(); b.name = k.n; J[k.n] = v3(k.j); B[k.n] = b; bones.push(b); if (k.p) { b.position.copy(J[k.n]).sub(J[k.p]); B[k.p].add(b); } else this.wurzel.add(b); b.userData.ruhe = b.position.clone(); }
@@ -45,6 +47,7 @@ export class Figur {
       g.setAttribute('skinIndex', A(Uint8Array, t.si, t.nv, 4)); g.setAttribute('skinWeight', A(Uint8Array, t.sw, t.nv, 4, true)); g.setIndex(A(Uint32Array, t.idx, t.ni, 1)); if (t.stoppel) g.setAttribute('stoppel', A(Uint8Array, t.stoppel, t.nv, 1, true));
       const m = new T.SkinnedMesh(g, mat(t.mat, !!t.stoppel)); m.name = t.name; if (t.morph) { g.morphTargetsRelative = true; g.morphAttributes.position = []; g.morphAttributes.normal = []; this.mn = Object.keys(t.morph); for (const k of this.mn) { g.morphAttributes.position.push(A(Float32Array, t.morph[k][0], t.nv, 3)); g.morphAttributes.normal.push(A(Float32Array, t.morph[k][1], t.nv, 3)); } m.updateMorphTargets(); this.morphe.push(m); }
       m.bind(sk, new T.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.wurzel.add(m); this.meshes[t.name] = m;
+      if (t.idx2) { const voll = g.index, leicht = A(Uint32Array, t.idx2, t.ni2, 1); m.userData.netz = l => { m.userData.ist = g.index = l ? leicht : voll; }; m.userData.netz(0); m.onBeforeShadow = () => { g.index = leicht; }; m.onAfterShadow = () => { g.index = m.userData.ist; }; }
     }
     this.gesicht(); this.mimik = {}; this.blick = new T.Vector3(0, 0, 1);
   }
