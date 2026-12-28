@@ -1,0 +1,5 @@
+// node film/bildschuss.cjs "<query>" ziel.png [w h]
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),p=require('path');const R=p.join(__dirname,'..');
+const typ={'.html':'text/html','.js':'text/javascript','.json':'application/json'};const srv=http.createServer((q,s)=>{const f=p.join(R,decodeURI(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{s.writeHead(e?404:200,{'content-type':typ[p.extname(f)]||'application/octet-stream'});s.end(d)})}).listen(0,'127.0.0.1');
+(async()=>{const [,,q,z,w=1600,h=900]=process.argv;const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const g=await b.newPage({viewport:{width:+w,height:+h}});g.on('console',m=>/error|warn/i.test(m.type())&&console.log(m.text().slice(0,900)));g.on('pageerror',e=>console.log('FEHLER',e.stack.slice(0,900)));
+await g.goto(`http://127.0.0.1:${srv.address().port}/film/${process.env.SEITE||"test"}.html?${q}&w=${w}&h=${h}`);await g.waitForFunction('window.fertig',null,{timeout:55000}).catch(()=>console.log('zu langsam'));await g.screenshot({path:z});await b.close();process.exit()})()

@@ -1,0 +1,18 @@
+<!doctype html><style>@font-face{font-family:Montserrat;font-weight:900;src:url(/node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2)}body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><script type=module>
+import * as T from 'three'; import {lade} from '/film/figur.js';
+const Q=new URLSearchParams(location.search),W=+Q.get('w')||1600,H=+Q.get('h')||900,namen=Q.get('n').split(','),art=Q.get('a')||'reihe';
+await document.fonts.load('900 40px Montserrat');
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H,false);document.body.append(r.domElement);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
+const s=new T.Scene();s.background=new T.Color('#0b1a22');s.fog=new T.FogExp2('#0f2630',.06);
+const boden=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:'#22343c',roughness:.55}));boden.rotation.x=-Math.PI/2;boden.receiveShadow=true;s.add(boden);const wand=new T.Mesh(new T.PlaneGeometry(40,10),new T.MeshStandardMaterial({color:'#1c3a44'}));wand.position.set(0,5,-3.2);s.add(wand);
+const n=namen.length,L=(c,i,p,z,a,sh)=>{const l=new T.SpotLight(c,i,0,a,.7,2);l.position.set(...p);l.target.position.set(...z);l.castShadow=!!sh;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0004;l.shadow.normalBias=.006;l.shadow.radius=2.5;s.add(l,l.target)};
+L('#ffdcb8',95,[-2.6,3.6,4.6],[0,1.1,0],.75,1);L('#59b8e6',120,[3.6,3.2,-2.6],[0,1.1,0],.9);L('#ffab62',70,[-4,3,-2.4],[0,1.2,0],.8);L('#6fa8cc',16,[4,1.6,4.5],[0,1.1,0],.8);s.add(new T.HemisphereLight('#5d8ca6','#2a1d14',.75));
+let i=0;const F=[];for(const nm of namen){const f=await lade(nm);F.push(f);s.add(f.wurzel);const x=(i-(n-1)/2)*(n>5?.62:.70);f.wurzel.position.set(x,0,n>5&&i%2? -.42:0);f.wurzel.rotation.y=-x*.10+(+Q.get('dreh')||0);f.ruhe();
+ f.B.root.updateMatrixWorld(true);const J=f.J,b=J.armL.x;for(const q of 'LR'){f.arm(q,[b+.085,J.hips.y-.055,.06],[.10,-1,.10],[-1,-.1,-.25],{pol:[.45,-.1,-1]});f.faust(q,[.22,.28,.34,.40,.2]);}
+ const M={lars:{hochL:.7,lachR:.35,lid:.95},eitel:{lid:.8,by:-6,ernst:.2},gino:{lach:.9,breit:.4,offen:.18,hoch:.3},finn:{hoch:.8,lid:1.3,bx:6,rund:.2},jona:{lachL:.95,hochL:.6,schraeg:.15,lach:.15},sebastian:{lach:.35,schraeg:.1},erhan:{ernst:.7,schraeg:.7,hoch:-.2,lid:.9},kuzey:{lach:.8,hoch:.5,lid:1.15,offen:.1},kuehl:{ernst:.45,hoch:.7,lid:.75,schraeg:.2}};f.setzeMimik(M[nm]);if(nm=='kuehl')f.B.head.rotation.set(-.16,.42,0);if(nm=='lars')f.B.head.rotation.set(-.05,-.12,.05);if(nm=='finn')f.B.head.rotation.set(.04,0,-.12);i++}
+const top=Math.max(...F.map(f=>f.I.H));let cam;
+if(art=='kopf'){cam=new T.PerspectiveCamera(24,W/H,.1,60);const y=F.reduce((a,f)=>a+f.I.kopf[1],0)/n;cam.position.set(0,y-.03,n*1.02*(16/9)/(W/H)+.7);cam.lookAt(0,y-.05,0)}else{cam=new T.PerspectiveCamera(26,W/H,.1,60);const b=Math.max((n*.62+.5)/(W/H),2.15);cam.position.set(0,1.05,b/2/Math.tan(13*Math.PI/180)+.3);cam.lookAt(0,.98,0)}
+if(Q.get('mimik'))F.forEach((f,j)=>f.setzeMimik([{offen:.9,lach:.3,hoch:.5},{ernst:.8,schraeg:.9,hoch:-.5,lid:.8},{rund:.9,offen:.35,hoch:.9,lid:1.4},{breit:.8,offen:.35,lach:.9,unterlid:.7}][j%4]));
+r.render(s,cam);window.fertig=1;
+</script>
