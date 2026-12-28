@@ -34,4 +34,4 @@ Vorher `export FOLGE=folgeN`.
    Folge 2: `m7=1 g1=1 g6=1 m17=1 k10=1 k4=3 k9=1`.
 5. Rückblick aus der letzten Folge: `film/archiv.py folgeN folgeM`.
 6. Zeitplan: `node film/stills.cjs build/st 270 plan`, Ton: `ton/mische.py folgeN build/plan_folgeN.json build/ton/folgeN.wav`.
-7. Prüfbilder: `film/blatt.sh <name> <breite> <einstellung:stelle> …`, dann rendern: `python3 film/alles.py folgeN 4`.
+7. Prüfbilder: `film/blatt.sh <name> <breite> <einstellung:stelle> …` und `film/spruenge.sh` (findet Figuren, die im Bild springen), dann rendern: `python3 film/alles.py folgeN 4`.

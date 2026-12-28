@@ -1,0 +1,5 @@
+#!/bin/bash
+# FOLGE=folge2 ./film/spruenge.sh  -> meldet Figuren, deren Kopf oder Hand im Bild von einem Bild zum naechsten springt
+cd "$(dirname "$0")/.."
+A='(async()=>{const o=[],f=film;const E=f.E.filter((e,i)=>i%2==HALB&&!e.schwarz&&e.archiv==null);for(const e of E){const b=f.ruesten(e),fig=e.fig||Object.keys(b.rollen);for(const n of fig){const kopf=m=>f.d[m]?.visible?f.d[m].position:b.rollen[m]?f.kopfRuhe(b,m,T):null;let T=0,a=null;for(let k=Math.ceil(e.t0*30+1e-3);k/30<e.t1-1e-4;k++){T=k/30;const R=f.R[n];R.setze(T,b.reihe,kopf);const q=[R.kopf().clone(),R.hand("R").p.clone(),R.hand("L").p.clone()];if(a){const d=q.map((v,i)=>v.distanceTo(a[i]));if(d[0]>.05||d[1]>.13||d[2]>.13)o.push(e.n+" "+n+" t+"+(T-e.t0).toFixed(2)+"/"+(e.t1-e.t0).toFixed(2)+" Kopf "+d[0].toFixed(2)+" R "+d[1].toFixed(2)+" L "+d[2].toFixed(2))}a=q}}}return o})()'
+for h in 0 1; do node film/stills.cjs build/st 64 js "${A/HALB/$h}" > /tmp/spr_$h.txt 2>&1 & done; wait; cat /tmp/spr_?.txt | tr ',' '\n' | tr -d '[]"' | sort
