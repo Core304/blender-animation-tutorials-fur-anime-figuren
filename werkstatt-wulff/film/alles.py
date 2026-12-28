@@ -11,7 +11,7 @@ for e in P['einst']:
 open(f'{D}/liste.txt', 'w').write(''.join(f"file '{os.path.basename(z)}'\n" for z in liste)); print(len(J), 'Stuecke,', sum(j[1] - j[0] for j in J), 'Bilder', flush=True)
 def los(j):
     if os.path.exists(f'{D}/halt'): return
-    for _ in range(2):
+    for _ in range(4):
         r = subprocess.run(['node', 'film/render.cjs', str(j[0]), str(j[1]), j[2], '1080', '14'], capture_output=True, text=True)
         if os.path.exists(j[2]): print('ok', os.path.basename(j[2]), open(j[2] + '.stand').read() if os.path.exists(j[2] + '.stand') else '', flush=True); return
     print('FEHLER', j, r.stdout[-300:], r.stderr[-300:], flush=True)
