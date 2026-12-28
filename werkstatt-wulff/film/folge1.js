@@ -29,7 +29,7 @@ export const einst = [
   { n: 'w3', block: 'w', z: ['w3'], vor: .95, nach: .3, fig: ['gino', 'finn'], k: { auf: 'gino', ab: 1.30, win: -.10, hoch: -.02, fov: 35, vers: [0, -.08, 0] }, k2: { ab: 1.12 }, ton: [[.45, 'zisch', 1]] },
   { n: 'w4', block: 'w', z: ['w4'], vor: .12, nach: .22, fig: ['sebastian', 'jona'], k: { auf: 'sebastian', zu: 'gino', ab: 1.20, win: .40, hoch: .02, fov: 33, vers: [0, -.03, 0] }, k2: { win: .20 } },
   { n: 'w5', block: 'w', z: ['w5'], vor: .35, nach: .95, fig: ['gino', 'finn'], k: { auf: 'gino', ab: 1.10, win: -.62, hoch: -.03, fov: 33, vers: [0, -.03, 0] }, k2: { ab: 1.02 }, ton: [[-.75, 'schluck', .8]] },
-  { n: 'w6', block: 'w', z: ['w6'], vor: .85, nach: .35, fig: ['erhan', 'kuzey'], k: { auf: ['erhan', 'kuzey'], welt: 3.05, zeit: 1.7, ab: 2.25, hoch: -.10, fov: 38, vers: [0, -.05, 0] }, k2: { ab: 1.95 }, fokus: 'erhan', ton: [[.0, 'tuer', .9], [.45, 'mopp', .8]] },
+  { n: 'w6', block: 'w', z: ['w6'], vor: .85, nach: .35, fig: ['erhan', 'kuzey'], k: { auf: ['erhan', 'kuzey'], welt: 3.05, zeit: 1.7, ab: 2.75, hoch: -.10, fov: 38, vers: [.04, -.05, 0] }, k2: { ab: 2.55 }, fokus: 'erhan', ton: [[.0, 'tuer', .9], [.45, 'mopp', .8]] },
   { n: 'w7', block: 'w', z: ['w7'], vor: .15, nach: .2, fig: ['lars', 'finn'], k: { auf: 'lars', ab: 1.28, win: -.15, hoch: -.14, fov: 34, vers: [0, -.04, 0] }, k2: { ab: 1.0 } },
   { n: 'w8', block: 'w', z: ['w8'], vor: .12, nach: .15, fig: ['erhan', 'kuzey'], k: { auf: 'erhan', ab: 1.15, win: -.14, hoch: -.08, fov: 33, vers: [0, -.03, 0] } },
   { n: 'w9', block: 'w', z: ['w9'], vor: .15, nach: .15, fig: ['lars', 'jona'], k: { auf: 'lars', ab: 1.05, win: .20, hoch: -.04, fov: 33 } },
