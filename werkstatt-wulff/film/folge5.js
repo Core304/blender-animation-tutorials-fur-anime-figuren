@@ -95,7 +95,7 @@ export const einst = [
     { n: 'ds', dauer: 1.0, k: { pos: [.10, 1.15, 1.0], ziel: [.10, 1.06, 4.6], fov: 48 }, k2: { pos: [.10, 1.12, 1.3] }, scharf: 3.1, blende: .3, tiefe: 1.0, licht: TL, ton: [[.25, 'uhr', 1.2], [.7, 'uhr', 1.2]] },
     N('m3', 'mueser', { vor: .12, nach: -1.5, fig: ['mueser', 'eitel'], k: { ab: 1.25, win: .04, hoch: -.08, fov: 37 }, k2: { ab: 1.0 } }),
     { n: 'dr', mit: ['m3'], dauer: 3.1, k: { pos: [.15, 1.0, .5], ziel: [.10, .95, 4.6], fov: 52 }, k2: { pos: [.15, .95, -.4] }, scharf: 2.8, blende: .25, tiefe: 1.4, licht: TL, ton: [[0, 'strahl', 1], [.05, 'wusch', .8], [.3, 'rollen', .9]] },
-    N('d7', 'eitel', { vor: .15, nach: .15, fig: ['eitel', 'mueser'], k: { ab: 1.1, win: .12 }, ton: [[0, 'strahl', .5]], wer: ['EITEL', 'Kommentiert. Guckt nicht hin.', 'eitel'] }),
+    N('d7', 'eitel', { vor: .15, nach: .15, fig: ['eitel', 'mueser'], k: { ab: 1.1, win: .12 }, ton: [[0, 'strahl', .14]], wer: ['EITEL', 'Kommentiert. Guckt nicht hin.', 'eitel'] }),
     { n: 'd8', z: ['d8'], vor: .2, nach: .3, fig: ['jona'], k: { pos: [0, 1, 0], ziel: [0, 1, 1], fov: 48, scharf: 1.25 }, blende: .4, tiefe: .5, licht: TL, mitlicht: 1, ton: [[0, 'strahl', .8], [.2, 'quietsch', .7]] },
     N('d9', 'eitel', { vor: .15, nach: .2, fig: ['eitel', 'mueser'], k: { ab: 1.0, win: -.08 }, ton: [[0, 'strahl', .4]] }),
     { n: 'dc', dauer: 1.75, fig: ['jona', 'erhan', 'kuzey'], k: { pos: [.35, .95, 7.6], ziel: [.10, 1.0, 1.0], fov: 46 }, scharf: 3.0, blende: .25, tiefe: 1.8, licht: TL, ton: [[0, 'strahl', 1], [.4, 'rollen', 1.1], [1.55, 'schlag', 1], [1.55, 'bersten', .8]] },
