@@ -35,3 +35,4 @@ Vorher `export FOLGE=folgeN`.
 5. Rückblick aus der letzten Folge: `film/archiv.py folgeN folgeM`.
 6. Zeitplan: `node film/stills.cjs build/st 270 plan`, Ton: `ton/mische.py folgeN build/plan_folgeN.json build/ton/folgeN.wav`.
 7. Prüfbilder: `film/blatt.sh <name> <breite> <einstellung:stelle> …` und `film/spruenge.sh` (findet Figuren, die im Bild springen), dann rendern: `python3 film/alles.py folgeN 4`.
+8. Zusammensetzen: `film/fertig.sh folgeN out/werkstatt-wulff-folgeN.mp4 2600`, dann `ton/endpruefung.py folgeN <film>` (zwei Hälften gleichzeitig mit `TEIL`).
