@@ -9,7 +9,7 @@
 | 3 | Zack, zack, abgeschlossen | Kuzey muss zum ersten Mal selbst abschließen. |
 | 4 | Ich mache das selbst | Eingeschlossen mit dem zehnten Mann: Müser. Kühl will die Tür selbst öffnen, dreimal. |
 | 5 | Null Volt | Sechs Uhr morgens. Kühl fährt zur Schulung, Müser ist Chef, eine Wurst repariert das Kabel, und die Tür kommt auf dem Kopf wieder rein. |
-| 6 | Leergut | Ginos Pfandflaschen verschwinden. Erste Folge in der Kantine. |
+| 6 | Leergut | Maschine 7 pustet allen richtige Zähne ins Gesicht. Ginos 800 Pfandflaschen sind weg, Lars ermittelt in der Kantine, und der Pfandautomat hat Blähungen. |
 | 7 | Muruck | Erhan hat einen ganzen Tag lang recht. |
 | 8 | Eitels letzter Stich | Eitels letzte Schicht und Wulffs letzte Karte. |
 
@@ -32,6 +32,9 @@
 - **Anfang Folge 5:** Der Strom ist überall aus, die Werkstatttür liegt vor Maschine 7, alle haben noch Löschschaum auf dem Kopf. Es ist 00:36 Uhr.
 - **Ende Folge 5:** Kühl ist drei Wochen auf einer Schulung für Führungskräfte und fehlt erst einmal. Müser ist solange Chef. Das Kabel hält mit einer Wurst, die Werkstatttür steht auf dem Kopf, die Klinke hat Müser. Finns Messgerät hatte nie eine Batterie, Maschine 7 reizt „Achtzehn“ und „Zwanzig“. Kühl ruft an: Der Leiter der Schulung ist **Herr Wulff**. Dann geht Maschine 7 von selbst auf.
 - **Anfang Folge 6:** Sieben Uhr, die Frühschicht kommt, alle neun stehen vor der offenen Maschine 7.
+- **Ende Folge 6:** Der Dampf aus Maschine 7 hat allen Zähne gegeben. Müsers Goldzahn war eine Sicherung (16 Ampere), Sebastian hat ihn mit der Zange gezogen, er steckt jetzt im Pfandautomaten. Ginos 800 Flaschen waren immer dieselben zwölf: Automat, Rohr, Maschine 7, zurück ins Regal. Die 200 Euro Pfand zahlt Herr Kühl. Der ruft an: Herr Wulff ist weg, „er muss noch Leergut abholen“. Erhan sagt voraus, dass das Licht ausgeht und dass es klopft, beides stimmt. Aus der Klappe des Automaten kommt eine Hand im grauen Ärmel mit einer Flasche, auf der Anzeige steht „HALLO WULFF!“.
+- **Anfang Folge 7:** Kantine, dunkel, Rollläden unten, acht Uhr. Die Hand schaut aus dem Automaten. Müser fehlt ab jetzt der Goldzahn (`fx.ohneGold`). Erhan hat ab jetzt recht.
+- **Zähne:** einzeln, bei jedem anders (`GEBISS` in `film/figur.js`): Müser gelb, schief, eine Lücke; Kuzey Lücke vorn; Gino ein kurzer; Jona und Kühl strahlend weiß.
 - **Läuft weiter:** Lars fasst sich an die Brille, wenn er etwas verschweigt. Erhan hatte recht (der Bube). Eitels Mitspieler heißt Horst.
 
 ## Eine Folge bauen
@@ -44,6 +47,7 @@ Vorher `export FOLGE=folgeN`.
    Rülpser: Zeilen mit `laut: <Größe der Schrift>`. Vorher `ton/ruelps.py folgeN` laufen lassen, die Aufnahmen liegen in `ton/ruelps/` (gemeinfrei). Im Bild werden sie zu großen, wackelnden Buchstaben.
    Lachen: Zeilen mit `ha(…)`, nach `ruelps.py` einmal `ton/lachen.py folgeN` laufen lassen. Mitlachen im Hintergrund: Geräusch `lach:<figur>` oder `gruppe`.
    Neu ab Folge 5: `fx.tag` (Tageslicht), `fx.strom`, `boden` (auf dem Boden sitzen), `fx.kippe`/`fx.zug` (Müser raucht), `fx.trinken` (Gino trinkt), `fx.melder`, Zeilen mit `fern`.
+   Neu ab Folge 6: Ort `kantine` (`film/kantine.js`) mit Pfandautomat (`fx.automat`), fliegende Flaschen (`fx.flaschen`, Helfer `flasche()` in `folge6_spiel.js`), `fx.dunkel` (Rollläden), `fx.spot` (Verhörlampe), `fx.schwingen`, `fx.glanz`, `fx.weiss`, `fx.altzahn`.
 5. Rückblick aus der letzten Folge (zurzeit nicht gewünscht): `film/archiv.py folgeN folgeM`.
 6. Zeitplan: `node film/stills.cjs build/st 270 plan`, Ton: `ton/mische.py folgeN build/plan_folgeN.json build/ton/folgeN.wav`.
 7. Prüfbilder: `film/blatt.sh <name> <breite> <einstellung:stelle> …` und `film/spruenge.sh` (findet Figuren, die im Bild springen), dann rendern: `python3 film/alles.py folgeN 4`.
