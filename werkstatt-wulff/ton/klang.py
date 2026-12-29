@@ -163,6 +163,10 @@ def giess(): return echt(351757)
 def gruppe(): return hall(echt(337795), KLEIN, .2)
 @k
 def schreck(): return hall(lege(1.3, (0, tp(R(.2), 420) * ab(T(.2), 26) * 2, 1), (.05, metall(.4, [205, 470, 890], 18), .8), (.17, metall(.4, [260, 610, 1130], 20), .6), (.21, tp(R(.2), 500) * ab(T(.2), 30) * 2, .8), (.38, klingel(.5, [1850, 3120, 4700], 12), .35), (.5, klingel(.4, [1920, 3300], 15), .2)), KLEIN, .3)
+@k
+def zug(): d = 1.0; t = T(d); return ein(lege(d, (0, hp(bp(R(d), 1200, 6500), 1500) * np.sin(np.pi * np.minimum(t / .85, 1)) ** 1.5 * .5, 1), *[(rng.uniform(.1, .8), tick(rng.uniform(2500, 5000), 420, .012), rng.uniform(.1, .4)) for _ in range(16)]))
+@k
+def puste(): d = .9; t = T(d); return ein(bp(R(d), 350, 2600) * np.minimum(t / .06, 1) * ab(t, 4.2), .01, .2)
 def lacher(wer): sys_pfad(); import lachen; return hall(lachen.fertig(lachen.lache(wer)), KLEIN, .15)
 def sys_pfad():
     import sys, os; p = os.path.dirname(os.path.abspath(__file__)); p in sys.path or sys.path.insert(0, p)
