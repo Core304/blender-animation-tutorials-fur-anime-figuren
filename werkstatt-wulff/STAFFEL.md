@@ -43,7 +43,7 @@ Vorher `export FOLGE=folgeN`.
 2. Figuren formen: `modell/alle.sh` (nur nötig, wenn `build/` leer ist).
 3. Sätze sprechen: `ton/sprich.py folgeN 0 1`. Braucht 10 GB Speicher, also nie neben dem Rendern.
 4. Sätze prüfen: zwei Hälften gleichzeitig mit `TEIL=0/2` und `TEIL=1/2 ton/pruefe.py folgeN`, danach einmal ohne `TEIL`. Einen bestimmten Take wählt man mit `id=take`.
-   Folge 2: `m7=1 g1=1 g6=1 m17=1 k10=1 k4=3 k9=1`. Folge 3: `n6=2 n3=1`. Folge 4: `a7=2`.
+   Folge 2: `m7=1 g1=1 g6=1 m17=1 k10=1 k4=3 k9=1`. Folge 3: `n6=2 n3=1`. Folge 4: `a7=2`. Folge 6: `v6=1`, Rest von selbst (Bild 1590 kbit, 71 MB).
    Rülpser: Zeilen mit `laut: <Größe der Schrift>`. Vorher `ton/ruelps.py folgeN` laufen lassen, die Aufnahmen liegen in `ton/ruelps/` (gemeinfrei). Im Bild werden sie zu großen, wackelnden Buchstaben.
    Lachen: Zeilen mit `ha(…)`, nach `ruelps.py` einmal `ton/lachen.py folgeN` laufen lassen. Mitlachen im Hintergrund: Geräusch `lach:<figur>` oder `gruppe`.
    Neu ab Folge 5: `fx.tag` (Tageslicht), `fx.strom`, `boden` (auf dem Boden sitzen), `fx.kippe`/`fx.zug` (Müser raucht), `fx.trinken` (Gino trinkt), `fx.melder`, Zeilen mit `fern`.
