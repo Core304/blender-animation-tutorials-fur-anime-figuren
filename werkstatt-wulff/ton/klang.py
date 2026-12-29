@@ -148,10 +148,28 @@ def rutschen(): d = 1.7; t = T(d); f = 760 - 330 * t / d + 45 * np.sin(2 * np.pi
 def biss(): return lege(.75, (0, bp(R(.09), 900, 5200) * ab(T(.09), 45), 1), (.015, np.sin(2 * np.pi * 190 * T(.07)) * ab(T(.07), 55), .6), *[(.24 + i * .17, tp(bp(R(.08), 250, 1500), 1500) * np.sin(np.pi * T(.08) / .08), .55 - .1 * i) for i in range(3)])
 @k
 def wusch(): d = 1.6; t = T(d); return ein(hall(bp(R(d), 120, 1500) * np.exp(-((t - .35) / .28) ** 2) * 1.4 + tp(R(d), 200) * np.exp(-((t - .3) / .25) ** 2) * 2, HALL, .2))
+# ---------- Folge 5: echte Aufnahmen (ton/echt, CC0) ----------
+def echt(n, v=1.0, tief=80):
+    import soundfile as sf; x, _ = sf.read(f'ton/echt/{n}.flac'); x = x if x.ndim == 1 else x.mean(1); return ein(hp(np.interp(np.arange(0, len(x), v), np.arange(len(x)), x), tief), .01, .12)
+@k
+def schnarch(): return hall(lege(6.0, (0, echt(376316), 1), (1.7, echt(432996, .82), .45)), KLEIN, .2)
+@k
+def schnarch2(): return hall(lege(2.7, (0, echt(432996)[:int(2.6 * SR)], 1), (.55, echt(376316, 1.2)[:int(1.6 * SR)], .4)), KLEIN, .2)
+@k
+def hahn(): return tp(hall(echt(268018, 1.0, 250), HALL, .25), 5200)
+@k
+def giess(): return echt(351757)
+@k
+def gruppe(): return hall(echt(337795), KLEIN, .2)
+@k
+def schreck(): return hall(lege(1.3, (0, tp(R(.2), 420) * ab(T(.2), 26) * 2, 1), (.05, metall(.4, [205, 470, 890], 18), .8), (.17, metall(.4, [260, 610, 1130], 20), .6), (.21, tp(R(.2), 500) * ab(T(.2), 30) * 2, .8), (.38, klingel(.5, [1850, 3120, 4700], 12), .35), (.5, klingel(.4, [1920, 3300], 15), .2)), KLEIN, .3)
+def lacher(wer): sys_pfad(); import lachen; return hall(lachen.fertig(lachen.lache(wer)), KLEIN, .15)
+def sys_pfad():
+    import sys, os; p = os.path.dirname(os.path.abspath(__file__)); p in sys.path or sys.path.insert(0, p)
 def bett(name, d):
     """Raumton unter der Szene"""
     x = tp(R(d), 220) * .5 + bp(R(d), 200, 1400) * .05; t = T(d)
     if name == 'halle': x = tp(R(d), 160) * 1.1 + bp(R(d), 90, 700) * .10 + .035 * np.sin(2 * np.pi * 50 * t) + .02 * np.sin(2 * np.pi * 100 * t + 1)
     else: x += .05 * np.sin(2 * np.pi * 100 * t) * (1 + .2 * np.sin(2 * np.pi * .3 * t)) + .02 * np.sin(2 * np.pi * 200 * t)
     return x * .10
-def klang(n): return norm(np.asarray(K[n](), float))
+def klang(n): return norm(np.asarray(lacher(n[5:]) if n.startswith('lach:') else K[n](), float))

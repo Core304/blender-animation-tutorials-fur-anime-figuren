@@ -1,4 +1,4 @@
-"""Neun feste Stimmen: einmal entwerfen (Qwen3-TTS VoiceDesign), danach immer dieselbe Vorlage aus ton/stimmen/ benutzen.
+"""Zehn feste Stimmen: einmal entwerfen (Qwen3-TTS VoiceDesign), danach immer dieselbe Vorlage aus ton/stimmen/ benutzen.
    /opt/tts/bin/python ton/stimmen.py <anzahl> [namen...]   -> build/ton/design/<name>_<n>.wav"""
 import sys, torch, soundfile as sf
 B = ' Native speaker of standard German (Hochdeutsch), no accent, no dialect. Close microphone, dry studio sound, natural conversational acting like in a TV series, clear articulation, relaxed pace, not shouting.'
@@ -14,6 +14,7 @@ S = {
  'kuzey': ('A middle-aged man with a bright, energetic, slightly high and round tenor voice. Hurried, lively, bustling and warm, speaks briskly but every word is clear.', 'So, das hier ist sauber, das da ist auch sauber, und jetzt schnell weiter. Ich will heute pünktlich nach Hause. Schnell, schnell, wir haben keine Zeit.'),
  'kuehl': ('A middle-aged man with a very nasal, haughty, sharp, pinched and rather high tenor voice. Arrogant, impatient, condescending, precise clipped diction, a pompous department manager.', 'So geht das nicht, meine Herren. Das ist alles völlig falsch. Wenn man hier nicht alles selbst macht, dann funktioniert in dieser Abteilung überhaupt nichts.'),
 }
+S['mueser'] = ('A very big, heavy, jolly middle-aged man with a very deep, round, rumbling bass voice from a huge belly. Good-natured, cosy, unhurried, content, a bit short of breath, chuckling warmth, deadpan and dry.', 'Also ich sag mal so. Wenn man Hunger hat, dann muss man was essen. Und wenn man keinen Hunger hat, dann isst man eben, bis er wiederkommt.')
 S.pop('kuezey')
 if __name__ == '__main__':
     from qwen_tts import Qwen3TTSModel

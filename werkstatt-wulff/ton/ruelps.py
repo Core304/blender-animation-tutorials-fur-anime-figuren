@@ -21,6 +21,7 @@ def sprich(wort, traeger, form=.88, streck=1.35):   # Wort mit Ruelps statt Stim
     return o[:n + 1200] / np.abs(o).max()
 def alle():
     lang = lade('391296'); R = {}
+    if folge == 'folge5': return {'m1': dick(lade('346022')), 'm2': lade('245742', .95), 'm3': dick(reihe(lang, lade('416969', .92)))}
     R['m1'] = dick(lade('346022')); R['m2'] = dick(lade('221516')); R['m3'] = dick(reihe(lang, lade('416969', .92))); R['m4'] = lade('245742', .95); R['m5'] = dick(lade('232451'))
     mw, sr = sf.read('ton/ruelps/muruck.flac'); R['m6'] = dick(sprich(mw / np.abs(mw).max(), lade('346022', .9, .2, 1.4), .88, 1.9), 2.2)
     R['m7'] = lade('245749', .95); R['m8'] = dick(lade('232456'))
