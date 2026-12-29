@@ -12,7 +12,11 @@ for z in P['zeilen']:
     y, _ = sf.read(f"build/ton/{folge}/{z['id']}.wav"); y = sosfilt(butter(2, 70, 'high', fs=SR, output='sos'), y); y = telefon(y) if z.get('tel') else y; y = K.hall(K.tp(y, 2600), K.HALL, .30) * .62 if z.get('fern') else y; h, w = (K.HALL, .055) if setz(z['t0'] + .1) == 'halle' else (K.KLEIN, .07); n = K.hall(y, h, w); n[:len(y)] += 0; rein(st, n, z['t0'])
 L = {'zug': .16, 'puste': .20, 'schluck': .34, 'schnarch': .34, 'schnarch2': .34, 'hahn': .30, 'giess': .26, 'gruppe': .24, 'schreck': .5, 'lach:mueser': .30, 'lach:jona': .28, 'lach:gino': .28, 'lach:kuzey': .28, 'lach:sebastian': .28, 'wumm': .75, 'schlag': .8, 'klack': .6, 'alarm': .16, 'schaum': .5, 'dampf': .32, 'kichern': .16, 'schritte': .4, 'karte': .22, 'piep': .12, 'pling': .30, 'plopp': .3, 'zisch': .42, 'schnitt': .30, 'schwirr': .35, 'mopp': .35, 'tuer': .38, 'flackern': .30, 'klirren': .22, 'knister': .35, 'kurzschluss': .6, 'ausfall': .4, 'trommelan': .35, 'trommelaus': .35, 'quietsch': .22, 'riegel': .6, 'klopf': .75, 'schluck': .35, 'klopfmetall': .3, 'blubb': .28, 'schloss': .7, 'schluessel': .30, 'tipp': .4, 'summen': .15, 'ruettel': .5, 'abriss': .6, 'schlosszu': .85, 'uhr': .12, 'boing': .75, 'strahl': .42, 'rollen': .30, 'saus': .55, 'grummeln': .55, 'bersten': .95, 'rutschen': .42, 'biss': .45, 'wusch': .6}
 for t in P['toene']:
-    if t['n'] not in ('halle', 'raum'): rein(ge, K.klang(t['n']), t['t'], t['v'] * L.get(t['n'], .4), t.get('pan', 0))
+    nm = t['n'].rstrip('|')   # 'strahl|': endet mit der Einstellung
+    if nm in ('halle', 'raum'): continue
+    y = K.klang(nm)
+    if nm != t['n']: e = next(e for e in E if e[1] <= t['t'] + .06 < e[2]); m = int((e[2] + .1 - t['t']) * SR); y = y[:m].copy(); f = min(len(y), int(.18 * SR)); y[-f:] *= np.linspace(1, 0, f)
+    rein(ge, y, t['t'], t['v'] * L.get(nm, .4), t.get('pan', 0))
 i = 0
 while i < len(E): # Raumton je Schauplatz am Stueck
     j = i
