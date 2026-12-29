@@ -114,6 +114,16 @@ def schluessel(): return lege(1.0, *[(a, klingel(.35, [2210 * q, 3570 * q, 5480 
 def tipp(): return lege(.2, (0, tick(1900, 160, .05), .7), (.002, np.sin(2 * np.pi * 240 * T(.06)) * ab(T(.06), 70), 1))
 @k
 def summen(): d = 2.4; t = T(d); return ein(tp(np.sign(np.sin(2 * np.pi * 50 * t)) * .5 + .3 * np.sin(2 * np.pi * 100 * t), 700) * (1 + .3 * np.sin(2 * np.pi * 7 * t)), .4, .5)
+@k
+def schlosszu(): return hall(lege(1.4, (0, tick(1500, 90, .08), .6), (.05, metall(.35, [215, 505, 880], 22), 1.0), (.055, np.sin(2 * np.pi * 70 * T(.2)) * ab(T(.2), 20), 1.4)), HALL, .32)
+@k
+def ruettel():
+    s = [(i * .115 + rng.uniform(0, .02), lege(.3, (0, tp(R(.2), 700) * ab(T(.2), 40) * 2.2, 1), (0, metall(.25, [230, 540, 990], 28), .5), (.02, bp(R(.12), 1800, 5200) * ab(T(.12), 45), .25)), rng.uniform(.6, 1)) for i in range(6)]
+    return hall(lege(1.1, *s), KLEIN, .3)
+@k
+def abriss(): return hall(lege(1.9, (0, bp(R(.3), 500, 6500) * ab(T(.3), 26) * 1.6, 1.1), (.0, metall(.6, [190, 410, 960, 1530], 14), .9), (.07, bp(R(.2), 900, 7000) * ab(T(.2), 34), .8), (.75, klingel(.4, [2350, 3880, 5120], 16), .30), (.93, klingel(.3, [2480, 4010], 20), .20), (1.05, klingel(.3, [2420, 3950], 22), .14)), KLEIN, .35)
+@k
+def uhr(): return lege(1.1, (0, tick(2300, 160, .04), .8), (.5, tick(1750, 160, .04), .7))
 def bett(name, d):
     """Raumton unter der Szene"""
     x = tp(R(d), 220) * .5 + bp(R(d), 200, 1400) * .05; t = T(d)
