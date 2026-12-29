@@ -21,6 +21,7 @@ def sprich(wort, traeger, form=.88, streck=1.35):   # Wort mit Ruelps statt Stim
     return o[:n + 1200] / np.abs(o).max()
 def alle():
     lang = lade('391296'); R = {}
+    if folge == 'folge6': return {'m1': dick(lade('277044')), 'm2': dick(reihe(lade('346022', .80), lang))}
     if folge == 'folge5': return {'m1': dick(lade('346022')), 'm2': lade('245742', .95), 'm3': dick(reihe(lang, lade('416969', .92)))}
     R['m1'] = dick(lade('346022')); R['m2'] = dick(lade('221516')); R['m3'] = dick(reihe(lang, lade('416969', .92))); R['m4'] = lade('245742', .95); R['m5'] = dick(lade('232451'))
     mw, sr = sf.read('ton/ruelps/muruck.flac'); R['m6'] = dick(sprich(mw / np.abs(mw).max(), lade('346022', .9, .2, 1.4), .88, 1.9), 2.2)
@@ -34,6 +35,6 @@ def alle():
 if __name__ == '__main__':
     out = {}
     for k, y in alle().items():
-        y = np.asarray(y, float); rms = np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2)); y = np.tanh(y * ({'m9': .24, 'm4': .10, 'm7': .10, 'm10': .10, 'm14': .16}.get(k, .15) / rms) * 1.05) / 1.05; m = min(3000, len(y) // 4); y[-m:] *= np.linspace(1, 0, m); sf.write(f'build/ton/{folge}/{k}.wav', y, SR)
+        y = np.asarray(y, float); rms = np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2)); y = np.tanh(y * ({'m9': .24, 'm4': .10, 'm7': .10, 'm10': .10, 'm14': .16, **({'m2': .20} if folge == 'folge6' else {})}.get(k, .15) / rms) * 1.05) / 1.05; m = min(3000, len(y) // 4); y[-m:] *= np.linspace(1, 0, m); sf.write(f'build/ton/{folge}/{k}.wav', y, SR)
         h = np.sqrt(np.maximum(sosfiltfilt(butter(2, 11, fs=SR, output='sos'), y ** 2), 0)); h = np.clip(h / np.percentile(h, 93), 0, 1)[::800]; out[k] = dict(dur=round(min(len(y) / SR, (np.where(h > .10)[0][-1] + 4) / 60), 3), huelle=[round(float(v), 2) for v in h]); print(k, out[k]['dur'], 'Spitze', round(float(np.abs(y).max()), 2))
     json.dump(out, open(f'build/ton/{folge}/ruelps.json', 'w'))

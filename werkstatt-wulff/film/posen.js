@@ -39,5 +39,7 @@ export function posen(F) {
   // Folge 5: Tasse links, Tuer tragen und schieben
   P.tasse = { L: { z: [.12, cY + .02, bz + .15], f: [-.80, .05, .60], h: [-.58, 0, -.80], c: [.72, .74, .76, .78, .75], p: [.7, -1, -.3] }, R: H }; P.tasseprost = { L: { z: [.17, sY + .03, bz + .20], f: [-.70, .05, .70], h: [-.70, 0, -.70], c: [.72, .74, .76, .78, .75], p: [.7, -1, -.2] }, R: H }; P.tassetrinken = { L: { z: [.075, my - .075, fz + .085], f: [-.75, .25, .55], h: [-.55, .1, -.80], c: [.72, .74, .76, .78, .75], p: [1, -.6, .1] }, R: H }; P.tassezeigen = { L: P.tasse.L, R: P.zeigen.R }; P.gintasse = { L: P.tasse.L, R: P.bier.R }; P.gintasseprost = { L: P.tasse.L, R: P.prost.R }; P.ginschluck = { L: P.tasse.L, R: P.trinken.R }; P.tassebrille = { L: P.tasse.L, R: P.brille.R };
   const tr = { z: [.30, cY + .10, .30], f: [.05, .55, .85], h: [-1, 0, .1], c: .55, p: [1, -.4, -.3] }; P.tragen = { L: tr, R: tr }; const sch = { z: [.20, sY - .06, .46], f: [.10, .97, .15], h: [-.1, -.15, .98], c: .08, p: [.9, -.7, -.2] }; P.schieben = { L: sch, R: sch };
+  // Folge 6: Mopp als Schlaeger
+  P.moppschlag = P.moppschlag2 = { L: { z: [-.02, cY + .04, .34], f: [-.70, .05, .65], h: [-.60, 0, -.80], c: .80, p: [.9, -.6, -.1] }, R: { z: [.10, cY + .10, .35], f: [-.60, .05, .75], h: [-.75, 0, -.60], c: .80, p: [1, -.5, -.2] } };
   return P;
 }

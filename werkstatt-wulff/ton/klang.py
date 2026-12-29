@@ -170,10 +170,51 @@ def puste(): d = .9; t = T(d); return ein(bp(R(d), 350, 2600) * np.minimum(t / .
 def lacher(wer): sys_pfad(); import lachen; return hall(lachen.fertig(lachen.lache(wer)), KLEIN, .15)
 def sys_pfad():
     import sys, os; p = os.path.dirname(os.path.abspath(__file__)); p in sys.path or sys.path.insert(0, p)
+# ---------- Folge 6 ----------
+@k
+def pfeif():   # Kuzey pfeift durch die Zahnluecke (zwei Toene nach oben, kein Lied)
+    d = 1.15; t = T(d); f = np.interp(t, [0, .10, .42, .50, .62, 1.0, 1.15], [1500, 1750, 1800, 1500, 2150, 2700, 2500]) + 14 * np.sin(2 * np.pi * 6 * t); a = np.interp(t, [0, .05, .40, .47, .54, .95, 1.1, 1.15], [0, 1, .9, .1, 1, .9, 0, 0]); return hall(a * (np.sin(2 * np.pi * np.cumsum(f) / SR) + .10 * bp(R(d), 1800, 4200)), HALL, .2)
+@k
+def glas(): return hall(lege(.7, (0, klingel(.6, [2350, 3870, 5510, 7200], 13), 1), (.045, klingel(.5, [2480, 4010, 5800], 16), .45)), KLEIN, .12)
+def _hust(v, s):
+    t = T(.34); g = R(.34); x = bp(g, 260 * v, 900 * v) * 1.2 + bp(g, 1100 * v, 2600 * v) * .7 + .5 * tp(np.sign(np.sin(2 * np.pi * 118 * v * t)), 700); return ein(x * (np.exp(-((t - .04) / .035) ** 2) + .55 * np.exp(-np.maximum(t - .06, 0) * 13) * (t > .05)))
+@k
+def husten(): return hall(lege(1.4, (0, _hust(1, 1), 1), (.32, _hust(1.05, 2), .8), (.50, _hust(1.3, 3), .6), (.78, _hust(.85, 4), .8)), HALL, .15)
+@k
+def husten2(): return hall(lege(1.1, (0, _hust(1.25, 5), .8), (.26, _hust(1.2, 6), .9), (.55, _hust(.75, 7), .9)), HALL, .15)
+@k
+def flrollen(): d = 1.7; t = T(d); w = .5 + .5 * np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, d], [9, 3.5])) / SR); return ein((bp(R(d), 700, 2600) * .5 * w ** 2 + bp(R(d), 180, 500) * .8 * w + .10 * np.sin(2 * np.pi * 1870 * t) * w ** 3) * np.interp(t, [0, .1, 1.3, d], [0, 1, .5, 0]), .02, .1)
+@k
+def stampf(): return hall(lege(3.4, *[(i * .257, np.sin(2 * np.pi * np.cumsum(58 + 60 * np.exp(-T(.22) * 40)) / SR) * ab(T(.22), 17), 1 - .15 * (i % 2)) for i in range(12)]), HALL, .3)
+@k
+def kau(): return lege(1.1, *[(.05 + i * .30, ein(bp(R(.13), 500, 4200) * ab(T(.13), 26) * (R(.13) > .2)), 1 - .15 * i) for i in range(3)])
+@k
+def rollo(): d = 1.25; t = T(d); return ein(hall(bp(R(d), 250, 2400) * (.35 + .65 * (np.sin(2 * np.pi * 21 * t) > .3)) * np.interp(t, [0, .06, 1.1, d], [0, 1, 1, 0]), KLEIN, .15))
+@k
+def dong(): t = T(1.6); return hall(sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * q) for f, a, q in ((392, 1, 3.2), (396, .6, 3.4), (1046, .5, 5), (1720, .25, 8), (2890, .12, 14))) + .8 * lege(1.6, (0, np.sin(2 * np.pi * 150 * T(.08)) * ab(T(.08), 50), 1)), KLEIN, .15)
+@k
+def automatan(): d = 1.2; t = T(d); return lege(d + .4, (0, .30 * np.sin(2 * np.pi * np.cumsum(60 + 70 * np.minimum(t / .8, 1)) / SR) * np.minimum(t / .4, 1), 1), (.25, piep(), .5), (.55, piep(), .5))
+@k
+def wind(): d = 1.5; t = T(d); return ein(bp(R(d), 1300, 2100) * np.sin(np.pi * t / d) ** 1.5 + .25 * np.sin(2 * np.pi * np.cumsum(1500 + 350 * np.sin(np.pi * t / d)) / SR) * np.sin(np.pi * t / d) ** 2)
+@k
+def schuss(): t = T(.30); return hall(ein(np.sin(2 * np.pi * np.cumsum(620 * np.exp(-t * 14) + 90) / SR) * ab(t, 13) + .55 * bp(R(.30), 500, 3500) * ab(t, 30)), KLEIN, .18)
+@k
+def rumpel(): d = 5.0; t = T(d); w = .55 + .45 * np.sign(np.sin(2 * np.pi * (9 + 2 * np.sin(t * 3)) * t)); return ein((tp(R(d), 170) * 2.2 * w + metall(d, [97, 173, 311, 540], .3) * .25 * w + bp(R(d), 700, 2200) * .16 * w) * np.minimum(1, t * 6), .03, .3)
+@k
+def pfanne(): return hall(lege(.6, (0, metall(.55, [612, 987, 1730, 2650], 15), 1.0), (0, np.sin(2 * np.pi * 180 * T(.09)) * ab(T(.09), 40), .8)), KLEIN, .15)
+@k
+def schluckauf(): t = T(.42); f = np.interp(t, [0, .12, .20, .42], [90, 140, 420, 160]); return ein(np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.interp(t, [0, .03, .12, .18, .26, .42], [0, 1, .5, 1, .4, 0]) * .8 + .3 * bp(R(.42), 300, 1200) * (t > .14) * ab(np.maximum(t - .14, 0), 16))
+@k
+def gummi(): d = .8; t = T(d); return ein((np.sign(np.sin(2 * np.pi * np.cumsum(210 + 130 * t / d + 30 * np.sin(2 * np.pi * 9 * t)) / SR)) * .3 + bp(R(d), 600, 1800) * .4) * np.sin(np.pi * t / d) ** .6)
+@k
+def druck(): d = .85; t = T(d); return ein(bp(R(d), 1500, 6000) * (np.sin(2 * np.pi * 34 * t) > 0) * np.interp(t, [0, .03, .75, d], [0, 1, 1, 0]))
+@k
+def schleif(): d = 1.0; t = T(d); return ein(bp(R(d), 200, 1500) * np.sin(np.pi * t / d) ** .7 * (1 + .3 * np.sin(2 * np.pi * 17 * t)))
 def bett(name, d):
     """Raumton unter der Szene"""
     x = tp(R(d), 220) * .5 + bp(R(d), 200, 1400) * .05; t = T(d)
     if name == 'halle': x = tp(R(d), 160) * 1.1 + bp(R(d), 90, 700) * .10 + .035 * np.sin(2 * np.pi * 50 * t) + .02 * np.sin(2 * np.pi * 100 * t + 1)
+    elif name == 'kantine': x = x * .8 + .030 * np.sin(2 * np.pi * 50 * t) * (1 + .15 * np.sin(2 * np.pi * .13 * t)) + .016 * np.sin(2 * np.pi * 150 * t) + bp(R(d), 300, 900) * .02
     else: x += .05 * np.sin(2 * np.pi * 100 * t) * (1 + .2 * np.sin(2 * np.pi * .3 * t)) + .02 * np.sin(2 * np.pi * 200 * t)
     return x * .10
 def klang(n): return norm(np.asarray(lacher(n[5:]) if n.startswith('lach:') else K[n](), float))
