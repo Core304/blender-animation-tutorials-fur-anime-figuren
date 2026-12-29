@@ -124,6 +124,30 @@ def ruettel():
 def abriss(): return hall(lege(1.9, (0, bp(R(.3), 500, 6500) * ab(T(.3), 26) * 1.6, 1.1), (.0, metall(.6, [190, 410, 960, 1530], 14), .9), (.07, bp(R(.2), 900, 7000) * ab(T(.2), 34), .8), (.75, klingel(.4, [2350, 3880, 5120], 16), .30), (.93, klingel(.3, [2480, 4010], 20), .20), (1.05, klingel(.3, [2420, 3950], 22), .14)), KLEIN, .35)
 @k
 def uhr(): return lege(1.1, (0, tick(2300, 160, .04), .8), (.5, tick(1750, 160, .04), .7))
+# ---------- Folge 4 ----------
+@k
+def boing(): d = .9; t = T(d); f = 95 + 150 * ab(t, 6) + 38 * np.sin(2 * np.pi * 9.5 * t) * ab(t, 3); p = 2 * np.pi * np.cumsum(f) / SR; return hall(ein(lege(d, (0, (np.sin(p) + .45 * np.sin(2 * p) + .2 * np.sin(3 * p)) * ab(t, 4.2), 1), (0, tp(R(.12), 500) * ab(T(.12), 40) * 2, 1))), KLEIN, .25)
+@k
+def strahl(): d = 4.6; t = T(d); x = bp(R(d), 500, 7500) * (.8 + .2 * np.sin(2 * np.pi * 13 * t + 3 * np.sin(2 * np.pi * 2.1 * t))) + tp(R(d), 260) * 1.6; return ein(hall(x * np.minimum(t / .05, 1) * np.minimum((d - t) / .5, 1), HALL, .15), .005, .5)
+@k
+def rollen(): d = 3.6; t = T(d); x = bp(R(d), 180, 1900) * (.6 + .4 * np.sign(np.sin(2 * np.pi * (11 + 5 * np.sin(t * 2)) * t))) + .12 * np.sin(2 * np.pi * np.cumsum(900 + 260 * np.sin(2 * np.pi * 1.7 * t)) / SR) * (np.sin(2 * np.pi * 3.1 * t) > .2); return ein(x * np.minimum((d - t) / .8, 1), .03, .3)
+@k
+def saus(): d = .7; t = T(d); return ein(sum(bp(R(d), 180 * 2 ** i, 330 * 2 ** i) * np.exp(-((t - .34 + i * .012) / .11) ** 2) * (1.2 - .15 * i) for i in range(5)))
+@k
+def grummeln():
+    d = 2.2; t = T(d); x = np.zeros(len(t))
+    for a, l, f0, v in ((0, .7, 62, .8), (.55, .5, 85, .6), (.95, .9, 55, 1.0), (1.6, .5, 95, .7)): u = T(l); f = f0 * (1 + .5 * np.sin(2 * np.pi * 2.3 * u) + .25 * np.sin(2 * np.pi * 9 * u)); q = 2 * np.pi * np.cumsum(f) / SR; y = tp(np.sign(np.sin(q)) * (.6 + .4 * np.sin(2 * np.pi * 21 * u)), 420) * np.sin(np.pi * u / l); i = int(a * SR); n = min(len(y), len(x) - i); x[i:i + n] += y[:n] * v
+    return ein(x)
+@k
+def bersten():
+    d = 2.2; t = T(d); s = [(rng.uniform(.03, 1.2), klingel(.3, [rng.uniform(1900, 5200), rng.uniform(5200, 9000)], 22), rng.uniform(.05, .25)) for _ in range(26)]
+    return hall(lege(d, (0, np.tanh(3 * np.sin(2 * np.pi * np.cumsum(36 + 90 * ab(t, 16)) / SR) * ab(t, 3.5)), 1.3), (0, tp(R(d), 1800) * ab(t, 9) * 2.4, 1), (.01, metall(1.2, [92, 171, 288, 433, 910], 6), .8), (.05, bp(R(.5), 700, 5000) * ab(T(.5), 12), 1), *s), HALL, .4)
+@k
+def rutschen(): d = 1.7; t = T(d); f = 760 - 330 * t / d + 45 * np.sin(2 * np.pi * 17 * t); p = 2 * np.pi * np.cumsum(f) / SR; x = (np.sin(p) + .5 * np.sin(2.7 * p) + .3 * np.sin(4.1 * p)) * .4 + bp(R(d), 700, 5200) * .9; return ein(hall(x * (1 - t / d) ** .6 * np.minimum(t / .02, 1), HALL, .25), .005, .3)
+@k
+def biss(): return lege(.75, (0, bp(R(.09), 900, 5200) * ab(T(.09), 45), 1), (.015, np.sin(2 * np.pi * 190 * T(.07)) * ab(T(.07), 55), .6), *[(.24 + i * .17, tp(bp(R(.08), 250, 1500), 1500) * np.sin(np.pi * T(.08) / .08), .55 - .1 * i) for i in range(3)])
+@k
+def wusch(): d = 1.6; t = T(d); return ein(hall(bp(R(d), 120, 1500) * np.exp(-((t - .35) / .28) ** 2) * 1.4 + tp(R(d), 200) * np.exp(-((t - .3) / .25) ** 2) * 2, HALL, .2))
 def bett(name, d):
     """Raumton unter der Szene"""
     x = tp(R(d), 220) * .5 + bp(R(d), 200, 1400) * .05; t = T(d)

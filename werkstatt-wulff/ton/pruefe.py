@@ -14,7 +14,9 @@ def lies(p):
 def schneide(x, sr):
     e = np.sqrt(np.convolve(x ** 2, np.ones(480) / 480, 'same')); an = np.where(e > e.max() * .02)[0]; a, b = max(an[0] - int(.03 * sr), 0), min(an[-1] + int(.09 * sr), len(x)); y = x[a:b].copy(); n = 240; y[:n] *= np.linspace(0, 1, n); m = int(.05 * sr); y[-m:] *= np.linspace(1, 0, m); return y
 out = {}
+RU = json.load(open(f'{D}/ruelps.json')) if os.path.exists(f'{D}/ruelps.json') else {}
 for z in Z:
+    if z.get('laut'): out[z['id']] = {**RU[z['id']], 'worte': [{'w': z['text'], 'a': 0, 'b': RU[z['id']]['dur']}]}; continue   # Ruelpser: ton/ruelps.py
     alle = []; soll = z['text'].split(); sn = [nz(w) for w in soll]
     for p in sorted(glob.glob(f"{D}/{z['id']}_*.wav")):
         x, sr = lies(p); y = schneide(x, sr); k = os.path.basename(p) + str(os.path.getmtime(p))

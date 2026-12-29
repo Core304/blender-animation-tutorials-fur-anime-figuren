@@ -3,6 +3,7 @@ import json, subprocess, sys, os, torch, soundfile as sf
 sys.path.insert(0, 'ton'); from stimmen import S
 folge, von, n, *nur = sys.argv[1:]; Z = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f"import('{os.getcwd()}/film/{folge}.js').then(m=>console.log(JSON.stringify(m.zeilen)))"]))
 AUS = {'Muruck': 'Muruck', 'siebenundneunzig': 'siebenundneunzig'}
+Z = [z for z in Z if not z.get('laut')]   # Ruelpser kommen aus ton/ruelps.py
 if nur: Z = [z for z in Z if z['id'] in nur]
 from qwen_tts import Qwen3TTSModel
 torch.set_num_threads(4); m = Qwen3TTSModel.from_pretrained('/opt/modelle/base', device_map='cpu', dtype=torch.float32); os.makedirs(f'build/ton/{folge}', exist_ok=True)

@@ -33,6 +33,8 @@ F = {
    sw=.200, breit=1.16, bauch=.075, haut='#d39c7a', haar='#d4d4d0', braue='#8a8886', falten=.6, ohr=1.05, frisur='kranz', hemd=TUERKIS, A=42),
  'kuehl': dict(H=1.78, ks=1.0, kb=.88, kinn=.94, wange=.6, nase=dict(L=.105, w=.88, hump=.012, drop=.006, tip=.018), auge=.036, iris='#7a8794', lid=.44,
    sw=.185, breit=.95, bauch=.006, haut='#e2b09a', haar='#3a3430', braue='#332c28', falten=.55, ohr=1.0, frisur='kappe', helm=True, anzug=True, A=34),
+ 'mueser': dict(H=1.72, ks=1.13, kb=1.24, kinn=1.35, wange=1.9, fett=1., nase=dict(L=.046, w=1.45, hump=.0, drop=.002, tip=.029), auge=.036, iris='#5a7a52', lid=.46,
+   sw=.250, breit=1.50, bauch=.27, haut='#e2a68c', haar='#4a3222', braue='#4a3020', falten=0., ohr=1.0, frisur='kappe', kappe=True, kappenfarbe='#1c2a44', brille='horn', stoppel=.55, latz=True, A=50),
 }
 MW, MY, MH = .050, -.103, .0034          # Mund: halbe Breite, Hoehe, halber Schlitz
 
@@ -73,13 +75,15 @@ class Figur:
     # ---------- Kopf ----------
     def kopf(s):
         c, k = s.c, s.k; r = c['auge']; n = c['nase']; kb = c['kb']
-        lo, hi = s.K + V(-.175, -.30, -.20) * k, s.K + V(.175, .25, .275) * k
+        lo, hi = s.K + V(-.175 - .02 * bool(c.get('fett')), -.30, -.20) * k, s.K + V(.175 + .02 * bool(c.get('fett')), .25, .275) * k
         fe = Feld(lo, hi, .0029); P = (fe.P - s.K) / k; Q = spiegel(P)
         a = ell(Q, (0, .045, -.012), (.121 * kb, .150, .140))                                                   # Schaedel
         a = smin(a, ell(Q, (0, -.055, .030), (.094 * kb, .128, .100)), .05)                                     # Gesicht
         a = smin(a, ell(Q, (0, -.148, .062), (.046 * c['kinn'], .036, .044)), .045)                              # Kinn
         a = smin(a, ell(Q, (.062 * kb, -.105, .015), (.034 * c['kinn'], .050, .055)), .04)                         # Kiefer
         a = smin(a, ell(Q, (.056 * kb, -.045, .078), (.033 * c['wange'], .030 * c['wange'] ** .5, .030)), .035)     # Wangen
+        if c.get('fett'):                                                                                        # Hamsterbacken und Doppelkinn
+            a = smin(a, ell(Q, (.108, -.092, .040), (.070, .074, .074)), .058); a = smin(a, ell(Q, (0, -.172, .030), (.138, .046, .094)), .020); a = smin(a, ell(Q, (0, -.216, .004), (.140, .036, .092)), .014)
         a = smin(a, kegel(Q, (0, .068, .102), (.060 * kb, .072, .080), .021, .016), .030)                          # Brauenbogen
         schaedel = a.copy()
         a = smax(a, -kugel(Q, (.047, .022, .100), r * 1.10), .012)                                               # Augenhoehlen
@@ -280,28 +284,28 @@ class Figur:
         if s.name == 'lars': gr = .55 * np.exp(-((q[:, 0]) / .035) ** 2) * ss(-.12, -.16, q[:, 1]); col = col * (1 - gr[:, None]) + lin('#9a928a') * gr[:, None]
         mo = s.morphs(v, f, nn); s.teil('bart', 'haar', v + s.schliessen(q) * s.k, f, nn, col, {'head': np.ones(len(v))}, morph=mo, probe=v); s.felder.append(g)
     def brille(s):
-        c = s.c; k = s.k; art = c['brille']; g = Feld(s.K + V(-.150, -.06, -.06) * k, s.K + V(.150, .10, .20) * k, .0022)
-        z = .100 + c['auge'] + .012; r = .0036 if art == 'eckig' else .0027
+        c = s.c; k = s.k; art = c['brille']; g = Feld(s.K + V(-.150 if not c.get('fett') else -.175, -.06, -.06) * k, s.K + V(.150 if not c.get('fett') else .175, .10, .20) * k, .0022)
+        z = .100 + c['auge'] + .012; r = {'eckig': .0036, 'horn': .0050}.get(art, .0027)
         W = lambda pts: np.array(pts, np.float32) * k + s.K; t = np.linspace(0, 2 * np.pi, 25); s.glas = []
         for d in (1, -1):
-            e = .42 if art == 'eckig' else 1.; a, b = (.047, .033) if art == 'eckig' else ((.041, .040) if art == 'rund' else (.046, .043))
+            e = {'eckig': .42, 'horn': .78}.get(art, 1.); a, b = (.047, .033) if art == 'eckig' else (.045, .037) if art == 'horn' else ((.041, .040) if art == 'rund' else (.046, .043))
             cx = .0505; X = np.sign(np.cos(t)) * np.abs(np.cos(t)) ** e * a; Y = np.sign(np.sin(t)) * np.abs(np.sin(t)) ** e * b
             Z = z - .16 * np.maximum(X * 1 + cx - .02, 0) ** 1.0 * .55
             ring = np.stack([d * (cx + X), .016 + Y, Z], -1); g.straehne(W(ring), [r * k] * 25, .001); s.glas.append((ring[:-1] * k + s.K).round(5).tolist())
             g.straehne(W([(d * (cx + a), .024, Z[0]), (d * .122 * c['kb'], .026, .060), (d * .128 * c['kb'], .022, .0), (d * .124 * c['kb'], .004, -.035)]), [r * k * 1.1] * 4, .001)
         g.straehne(W([(-.012, .022, z + .001), (0, .027, z + .004), (.012, .022, z + .001)]), [r * k] * 3, .001)
-        v, f, nn = g.netz(.3); col = lin({'eckig': '#1b1a1c', 'rund': '#8b7a55', 'rund2': '#2c2f38'}[art]); s.teil('brille', 'lack', v, f, nn, np.tile(col, (len(v), 1)), {'head': np.ones(len(v))}, ao=False)
+        v, f, nn = g.netz(.3); col = lin({'eckig': '#1b1a1c', 'rund': '#8b7a55', 'rund2': '#2c2f38', 'horn': '#2a1710'}[art]); s.teil('brille', 'lack', v, f, nn, np.tile(col, (len(v), 1)), {'head': np.ones(len(v))}, ao=False)
     def kopfbedeckung(s):
         P = s.gridP; k = s.k; x, y, z = P[..., 0], P[..., 1], P[..., 2]; sk = s.sk.a / k; g = s.schale(0, 0)
         if s.c.get('kappe'):
-            rand = y - (.080 + .10 * -z * .35); a = sk - .020 - .010 * ss(.10, .19, y); a = smax(a, -rand, .006)
+            kh = .030 if s.c.get('fett') else 0.; rand = y - (.080 + kh + .10 * -z * .35); a = sk - .020 - .010 * ss(.10, .19, y); a = smax(a, -rand, .006)
             a = smax(a, -(sk - .008), .004)
-            sch = smax(ell(P, (0, .092, .145), (.098, .060, .098)), np.abs(y - (.094 - 2.6 * x * x - .55 * (z - .13) - .0)) - .0045, .004); sch = np.maximum(sch, .085 - z)
+            sch = smax(ell(P, (0, .092 + kh, .145), (.098, .060, .098)), np.abs(y - (.094 + kh - 2.6 * x * x - .55 * (z - .13) - .0)) - .0045, .004); sch = np.maximum(sch, .085 - z)
             a = smin(a, sch, .006); a = smin(a, ell(P, (0, .222, -.012), (.010, .007, .010)), .004)
             for t in np.arange(6) * np.pi / 3 + .52:   # Naehte
                 d = np.abs(x * np.cos(t) - (z + .012) * np.sin(t)); a = a + .0018 * np.exp(-(d / .0028) ** 2) * ss(.09, .11, y) * (z < .12)
             a = a + .0016 * np.exp(-((rand - .016) / .0025) ** 2)
-            g.a = (a * k).astype(np.float32); v, f, nn = g.netz(.35); col = np.tile(lin('#12a0ae'), (len(v), 1)); q = (v - s.K) / k
+            g.a = (a * k).astype(np.float32); v, f, nn = g.netz(.35); col = np.tile(lin(s.c.get('kappenfarbe', '#12a0ae')), (len(v), 1)); q = (v - s.K) / k
             s.teil('kappe', 'stoff', v, f, nn, col * (.94 + .1 * rauschen(q, 60, 2)[:, None]), {'head': np.ones(len(v))})
         else:
             c0 = (0, .078, -.012); a = ell(P, c0, (.150, .148, .178)); a = smax(a, -(y - .080 + .06 * z), .010)
@@ -316,7 +320,7 @@ class Figur:
     def profil(s, mehr=0., art='hemd'):
         c = s.c; b = c['breit']; w = c['bauch']; Y = np.array([.60, .745, .80, .90, 1.00, 1.10, 1.18, 1.245, 1.285, 1.32, 1.36]) 
         X = np.array([.202, .203, .192, .169, .168, .181, .184, .158, .112, .076, .054]) * b; Z = np.array([.118, .124, .122, .115, .117, .126, .126, .112, .088, .068, .050]) * (b * .6 + .4)
-        bu = np.exp(-((Y - .90) / .13) ** 2); X = X + bu * w * .45 + mehr; Z = Z + bu * w * .62 + mehr; C = bu * w * .50 + np.where(Y > 1.2, -.008, .004)
+        bu = np.exp(-((Y - .92) / np.where(Y < .92, .115, .20)) ** 2) if c.get('fett') else np.exp(-((Y - .90) / .13) ** 2); X = X + bu * w * .45 + mehr; Z = Z + bu * w * .62 + mehr; C = bu * w * .50 + np.where(Y > 1.2, -.008, .004)
         if art == 'jacke': X[:3] += .004
         yy = np.linspace(Y[0], Y[-1], 160); X, Z, C = [PchipInterpolator(Y, q)(yy) for q in (X, Z, C)]; X, Z, C = [gaussian_filter1d(q, 3, mode='nearest') for q in (X, Z, C)]
         return s.y(1) * yy, X, Z, C
@@ -365,7 +369,7 @@ class Figur:
     def hemd(s):
         c = s.c; hoch = s.y(.765); L = .185 * s.y(1); r0, r1 = .060 * (.4 + .6 * c['breit']), .068 * (.4 + .6 * c['breit']); lo, hi = s.koerperbox(.74, 1.38)
         fe = Feld(lo, hi, .0046); P = fe.P; a = s.rumpf(P); arm, q = s.aermel(P, L, r0, r1); a = smin(a, arm, .050)
-        fe.a = a.astype(np.float32); s.falten_rumpf(fe); s.falten_aermel(fe, L, r0, r1, 5)
+        fe.a = a.astype(np.float32); s.falten_rumpf(fe); s.falten_aermel(fe, L, r0, r1, 5); s.roh = fe.a.copy()
         a = fe.a; sr = q[..., 1]; per = np.hypot(q[..., 0], q[..., 2]); 
         a = a - .0030 * np.exp(-((sr - L + .010) / .007) ** 4) * (per < .10) * (np.abs(P[..., 0]) > s.S[0]) # Saum am Aermel
         a = np.where(per < .13, smax(a, np.where(np.abs(P[..., 0]) > s.S[0] + .02, sr - L, -1), .004), a)
@@ -422,7 +426,7 @@ class Figur:
         return np.clip(1 - o * .8, .15, 1)
     def hose(s):
         c = s.c; b = c['breit']; lo, hi = s.koerperbox(.0, .90); hi = (hi[0], hi[1], hi[2]); fe = Feld((lo[0] + .06, .02, lo[2] + .02), (hi[0] - .06, s.y(.90), hi[2]), .0056); P = fe.P; Q = spiegel(P)
-        kn = V(*s.J['shinL']); fu = V(*s.J['footL']); a = np.maximum(s.rumpf(P, -.008), s.y(.735) - P[..., 1]); rs = .5 + .5 * b
+        kn = V(*s.J['shinL']); fu = V(*s.J['footL']); a = np.maximum(s.rumpf(P, .012 if c.get('latz') else -.008), s.y(.735) - P[..., 1]); rs = (.5 + .5 * b) * (1.18 if c.get('fett') else 1)
         bein = smin(kegel(Q, (s.hx - .006, s.hy - s.y(.045), 0), kn, .092 * rs, .073 * rs), kegel(Q, kn, fu - V(0, .035, -.008), .073 * rs, .080 * rs), .03)
         a = smin(a, bein, .035); a = smax(a, .040 - P[..., 1], .004); a = smax(a, -(np.abs(P[..., 0]) - .0035 + 1.0 * np.maximum(P[..., 1] - s.y(.70), 0)), .012)
         fe.a = a.astype(np.float32); r = s.r
@@ -466,6 +470,19 @@ class Figur:
             t = kasten(np.stack([Q[..., 0] - .118 * s.c['breit'], y - s.y(yy), a * 1.0], -1), (0, 0, 0), (.044, hh, .0055), .004); t2 = kasten(np.stack([Q[..., 0] - .118 * s.c['breit'], y - s.y(yy) - hh + .004, a], -1), (0, 0, 0), (.047, .013, .0095), .004); a = np.where(z > .03, np.minimum(a, np.minimum(t, t2)), a)
         fe.a = a.astype(np.float32); v, f, nn = fe.netz(.45); w = s.w_rumpf(v, .070)
         col = np.tile(lin('#12305a'), (len(v), 1)) * (.94 + .10 * rauschen(v, 20, 9)[:, None]); s.teil('weste', 'stoff', v, f, nn, col, w); s.felder.append(fe); s.schild = s.brust(fe, .098, 1.150)
+    def latz(s):
+        # Latzhose: Bund, Latz und Traeger liegen als Schale auf dem Hemd
+        c = s.c; h = s.felder[-1]; fe = Feld.__new__(Feld); fe.__dict__.update(h.__dict__); P = fe.P; x, y, z = np.abs(P[..., 0]), P[..., 1], P[..., 2]; b = c['breit']; g = s.roh
+        yb, yh, xl, xs = s.y(1.165), s.y(.985), .098 * b, .086 * b
+        latz = np.maximum(np.maximum(x - xl - .10 * np.maximum(yb - .02 - y, 0), y - yb), -z); bund = y - yh + .03 * (z > 0) * 0; tr = np.maximum(np.abs(x - xs - .10 * np.maximum(-z, 0)) - .019, s.y(.95) - y)
+        reg = smin(np.minimum(latz, tr), bund, .012); rand = np.exp(-((reg + .008) / .0028) ** 2)
+        a = g - .011 + .0022 * rand; a = smax(a, reg, .004); a = smax(a, -(g - .001), .003); a = smax(a, s.y(.790) - y, .004); a = smax(a, s.rumpf(P, .040), .004)   # nicht bis auf die Aermel
+        tief = g - .011
+        t = kasten(np.stack([P[..., 0], y - s.y(1.045), tief], -1), (0, 0, 0), (.062 * b, .040, .0055), .004); t2 = kasten(np.stack([P[..., 0], y - s.y(1.087), tief], -1), (0, 0, 0), (.065 * b, .008, .0085), .004); a = np.where(z > .03, np.minimum(a, np.minimum(t, t2)), a)
+        t = kasten(np.stack([x - .175 * b, y - s.y(.86), tief], -1), (0, 0, 0), (.004, .05, .006), .003); a = np.where(z > .03, np.minimum(a, t), a)
+        fe.a = a.astype(np.float32); v, f, nn = fe.netz(.45); col = np.tile(lin(BLAU), (len(v), 1)) * (.92 + .16 * rauschen(v, 18, 4)[:, None]); s.teil('latz', 'stoff', v, f, nn, np.clip(col, 0, 1), s.w_rumpf(v, .075)); s.felder.append(fe); s.schild = s.brust(fe, .0, 1.130)
+        # Knoepfe
+        kn = Feld.__new__(Feld); kn.__dict__.update(fe.__dict__); kn.a = np.maximum(np.hypot(x - xs, y - yb + .020) - .0145, np.where(z > .03, np.abs(tief + .004) - .007, 1)).astype(np.float32); v, f, nn = kn.netz(.3); s.teil('knopf', 'lack', v, f, nn, np.tile(lin('#c9a24a'), (len(v), 1)), s.w_rumpf(v, .001), ao=False)
     def anzug(s):
         # weisses Hemd
         lo, hi = s.koerperbox(.90, 1.40); fe = Feld(lo, hi, .0046); P = fe.P; x, y, z = P[..., 0], P[..., 1], P[..., 2]; hr = .060 * (.55 + .45 * s.c['breit']); ky = s.y(1.345)
@@ -500,6 +517,7 @@ class Figur:
         if s.c.get('kappe') or s.c.get('helm'): s.J['helm'] = [0, float(s.K[1] + .06 * s.k), float(s.K[2])]; s.namen = list(s.J); s.kopfbedeckung()
         s.anzug() if s.c.get('anzug') else s.hemd()
         if s.c.get('weste'): s.weste()
+        if s.c.get('latz'): s.latz()
         s.arme(); s.hose(); s.schuhe(); s.schreiben()
     def schreiben(s):
         blob = bytearray(); teile = []; idx = {n: i for i, n in enumerate(s.namen)}

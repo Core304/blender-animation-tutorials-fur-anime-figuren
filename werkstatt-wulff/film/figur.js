@@ -27,7 +27,7 @@ export function material(art, extra = {}) {
   m.customProgramCacheKey = () => art + (extra.defines ? 'st' : ''); return m;
 }
 const mats = {}; const mat = (a, st) => mats[a + (st ? 1 : 0)] ||= material(a, st ? { defines: { STOPPEL: 1 } } : {});
-export const FARBE = { lars: '#6aa8ff', eitel: '#e9e6da', gino: '#ffd23f', finn: '#7fe3ff', jona: '#ff8a3c', sebastian: '#ff6b4a', erhan: '#2fe0d2', kuezey: '#9be564', kuzey: '#9be564', kuehl: '#b79bff', wulff: '#ff4d4d' };
+export const FARBE = { lars: '#6aa8ff', eitel: '#e9e6da', gino: '#ffd23f', finn: '#7fe3ff', jona: '#ff8a3c', sebastian: '#ff6b4a', erhan: '#2fe0d2', kuezey: '#9be564', kuzey: '#9be564', kuehl: '#b79bff', wulff: '#ff4d4d', mueser: '#ffb04a' };
 
 function einfarbig(g, hex, ao = 1) { const c = new T.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) a.set([Math.sqrt(c.r), Math.sqrt(c.g), Math.sqrt(c.b), ao], i * 4); g.setAttribute('color', new T.BufferAttribute(a, 4)); return g; }
 
@@ -71,7 +71,7 @@ export class Figur {
     this.rachen = new T.Mesh(new T.SphereGeometry(1, 28, 20), new T.MeshStandardMaterial({ color: '#4a1216', roughness: .8, side: T.BackSide, emissive: '#1a0406', emissiveIntensity: .35 })); this.rachen0 = this.lok(new T.Vector3(0, M.y, M.z - .036 * k)); H.add(this.rachen);
     if (this.I.glas) for (const l of this.I.glas) { const c = l.reduce((a, p) => a.add(v3(p)), new T.Vector3()).divideScalar(l.length); const P = [], ix = []; P.push(...this.lok(c.clone().add(new T.Vector3(0, 0, .003)))); l.forEach((p, i) => { P.push(...this.lok(v3(p))); ix.push(0, 1 + i, 1 + (i + 1) % l.length); }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: '#9fc4e8', transparent: true, opacity: .07, roughness: .08, side: T.DoubleSide, depthWrite: false })); m.renderOrder = 5; H.add(m); }
     // Namensschild
-    const s = this.I.schild, cv = document.createElement('canvas'); cv.width = 512; cv.height = 150; const x = cv.getContext('2d'); x.fillStyle = '#e9ebee'; x.fillRect(0, 0, 512, 150); x.fillStyle = '#1b2a4e'; x.fillRect(0, 0, 512, 26); x.font = '900 82px Montserrat'; x.textAlign = 'center'; x.fillText({ kuehl: 'HR. KÜHL' }[this.name] || this.name.toUpperCase(), 256, 118, 480);
+    const s = this.I.schild, cv = document.createElement('canvas'); cv.width = 512; cv.height = 150; const x = cv.getContext('2d'); x.fillStyle = '#e9ebee'; x.fillRect(0, 0, 512, 150); x.fillStyle = '#1b2a4e'; x.fillRect(0, 0, 512, 26); x.font = '900 82px Montserrat'; x.textAlign = 'center'; x.fillText({ kuehl: 'HR. KÜHL', mueser: 'MÜSER' }[this.name] || this.name.toUpperCase(), 256, 118, 480);
     const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; const pl = new T.Mesh(new T.BoxGeometry(.074, .0217, .003), [0, 0, 0, 0, 1, 0].map(i => new T.MeshStandardMaterial(i ? { map: tx, roughness: .5 } : { color: '#c9ccd2' }))); pl.position.copy(v3(s.p)).sub(this.J.chest); pl.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(v3(s.n), new T.Vector3(), new T.Vector3(0, 1, 0))); pl.castShadow = true; this.B.chest.add(pl);
   }
   braue(d) {
