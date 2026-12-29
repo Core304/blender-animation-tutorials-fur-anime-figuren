@@ -6,7 +6,7 @@ export const zeilen = [
   z('a3', 'sebastian', 'Jona. Du hast ja Zähne!'), z('a4', 'jona', 'Was? Du doch auch!'), z('a5', 'finn', 'Leute! Wir haben alle Zähne! Richtige! Einzelne!'), z('a6', 'lars', 'Unsinn. Das ist Kalk.'),
   z('a7', 'kuzey', 'Guckt mal! Ich kann pfeifen!'), z('a8', 'gino', 'Na toll. Jetzt klirrt die Flasche.'), z('a9', 'jona', 'Müser! Zeig mal deine.'), z('a11', 'jona', 'Da fehlt aber einer.'), z('a12', 'mueser', 'Der steckt noch in der Wurst.'),
   z('a13', 'finn', 'Und der goldene?'), z('a14', 'mueser', 'Das ist eine Sicherung. Sechzehn Ampere.'), ha('l1', 'jona', 'HAHA-HAHA', 1.5),
-  z('a15', 'gino', 'Moment. Das ist ja meine.'), z('a16', 'jona', 'Was macht deine Flasche in der Waschmaschine?'), z('a17', 'gino', 'Oh nein. Mein Leergut!'),
+  z('a15', 'gino', 'Moment. Das ist ja meine.'), z('a16', 'jona', 'Und was macht die in der Waschmaschine?'), z('a17', 'gino', 'Oh nein. Mein Leergut!'),
   // Ginos Schrank ist leer
   z('b1', 'gino', 'Weg! Alles weg! Mein ganzes Leergut!'), z('b2', 'finn', 'Wie viele Flaschen waren das denn?'), z('b3', 'gino', 'Achthundert.'), z('b4', 'finn', 'Und seit wann sammelst du die?'), z('b5', 'gino', 'Seit Montag.'),
   z('b6', 'jona', 'Gino. Du hast ein Problem mit Alkohol.'), z('b7', 'gino', 'Ja. Er ist alle.'), z('b8', 'gino', 'Das war kein Pfand. Das war mein Sommerurlaub.'),
