@@ -26,7 +26,7 @@ const w = 'werkstatt', h = 'halle', HY = { ding: 'handy', von: [.02, -.02, .295]
 export const einst = [
   // ---- Rueckblick auf Folge 3 ----
   { n: 'r0', archiv: 94.75, raum: w, dauer: 1.55, zeit: ['ZULETZT', 'IN DER WERKSTATT WULFF', -95], ton: [[.52, 'abriss', 1.2]] },
-  { n: 'r1', archiv: 179.24, raum: w, laenge: 2.95, z: ['r1', 'r2'], vor: .0996, luecke: .95, nach: .53, ton: [[1.85, 'wumm', .7]] },
+  { n: 'r1', archiv: 179.29, raum: w, laenge: 2.90, z: ['r1', 'r2'], vor: .0996, luecke: .95, nach: .53, ton: [[1.85, 'wumm', .7]] },
   { n: 'r3', archiv: 185.90, raum: w, dauer: 1.0, ton: [[.05, 'flackern', 1], [.25, 'ausfall', .7]] },
   { n: 'r4', archiv: 197.0, raum: w, dauer: 2.1, ton: [[.1, 'schluessel', 1], [.6, 'wumm', .9]] },
   { n: 'ti', block: 'ti', dauer: 3.1, titel: true, k: { pos: [-1.40, 1.02, 5.0], ziel: [-1.40, 1.46, 0], fov: 53 }, k2: { pos: [-1.40, 1.04, 4.5] }, fokus: 'mueser', ton: [[0, 'wumm', 1.2], [.62, 'schwirr', .8], [1.75, 'biss', 1]], licht: { rim: 2.2, fuell: 3.4, farbe: '#ffdcb8' }, tiefe: 1.2, blende: .5 },
@@ -41,7 +41,7 @@ export const einst = [
   { n: 'a4', block: 's', z: ['a4'], vor: .2, nach: .2, fig: ['sebastian', 'jona'], k: { auf: 'sebastian', ab: 1.10, win: .16, hoch: -.03, fov: 33, vers: [0, -.03, 0] }, k2: { ab: 1.0 }, licht: WL },
   { n: 'a5', block: 's', z: ['a5'], vor: .3, nach: .2, fig: ['lars', 'finn'], k: { auf: 'lars', ab: 1.10, win: -.18, hoch: -.05, fov: 33, vers: [0, -.03, 0] }, k2: { ab: 1.02 }, licht: WL },
   { n: 'a6', block: 's', z: ['a6'], vor: .15, nach: .25, fig: ['jona', 'sebastian'], k: { auf: 'jona', ab: 1.06, win: .20, hoch: -.03, fov: 33, vers: [0, -.02, 0] }, licht: WL },
-  { n: 'm2', block: 's', z: ['m2'], vor: .85, nach: .55, fig: ['mueser'], k: { auf: 'mueser', ab: 1.62, win: .12, hoch: -.10, fov: 38, vers: [0, -.22, 0] }, k2: { ab: 1.5 }, licht: { fuell: 2.9, farbe: '#ffd0a0', rim: 1.6 }, wer: ['MÜSER', 'Der zehnte Mann. Rülpst.', 'mueser'] },
+  { n: 'm2', block: 's', z: ['m2'], vor: .85, nach: .55, fig: ['mueser'], k: { auf: 'mueser', ab: 1.62, win: .12, hoch: -.10, fov: 38, vers: [0, -.22, 0] }, k2: { ab: 1.5 }, licht: { fuell: 2.9, farbe: '#ffd0a0', rim: 1.6 }, wery: 510, wer: ['MÜSER', 'Der zehnte Mann. Rülpst.', 'mueser'] },
   { n: 'a7', block: 's', z: ['a7'], vor: .45, nach: .55, fig: ['lars', 'finn'], k: { auf: 'lars', ab: 1.0, win: -.16, hoch: -.05, fov: 33, vers: [0, -.02, 0] }, licht: WL },
   // ---- Eitel uebersetzt ----
   { n: 'b1', block: 's', z: ['b1'], vor: .15, nach: .15, fig: ['jona', 'sebastian'], k: { auf: 'jona', ab: 1.10, win: -.16, hoch: -.03, fov: 33, vers: [0, -.03, 0] }, k2: { ab: 1.0 }, licht: WL },
@@ -149,9 +149,9 @@ export const bloecke = {
       um.forEach((n, i) => n.imp(S.s1.t0 + .02 + i * .03, 'schreck', 1.3, 1.6).mimik(S.s1.t0, { lid: 1.5, hoch: 1, offen: .55, rund: .4 }, .08).pose(S.s1.t0 + .02, n == erhan ? 'mopp' : n == gino ? 'bier' : 'abwehr', .18).rumpf(S.s1.t0 + .02, { vor: -.22 }, .2).mimik(S.a4.t0 - .1, { lid: 1.05, hoch: .35 }, .3).rumpf(S.a4.t0 - E5, {}, E5).pose(S.a4.t0 - E5, { kuzey: 'haengen' }[Object.keys(A).find(k => A[k] == n)] || (n == kuehl ? 'hueften' : n == erhan ? 'mopp' : n == gino ? 'bier' : n == sebastian || n == lars ? 'verschraenkt' : 'haengen'), E5));
       kuzey.pose(S.a3.t0 - E5, 'haengen', E5).blick(S.a3.t0 - E5, HINTEN, E5).mimik(S.a3.t0, { lid: 1.45, hoch: 1, schraeg: -.4 }).imp(Z.a3.t0, 'nicken', .4, 1, 1).pose(Z.a3.t0 + Z.a3.dur * .3, 'zeigen', .3).blick(Z.a3.t0 + Z.a3.dur * .35, [-.35, 1.62, -2.0], .25).imp(Z.a3.t0 + Z.a3.dur * .75, 'nicken', .5, 1, 1);
       sebastian.blick(S.a4.t0 - .1, HINTEN, .05).mimik(S.a4.t0, { hoch: .6, lid: 1.05 }).blick(Z.a4.t0 + Z.a4.dur * .3, 'lars', .3).imp(Z.a4.t0 + Z.a4.dur * .6, 'schuetteln', .8, .7).blick(Z.a4.t1 - .3, HINTEN, .3);
-      lars.blick(S.a5.t0 - .1, HINTEN, .05).mimik(S.a5.t0, { lid: .72, ernst: .3 }).blick(Z.a5.t0 + .1, 'jona', .3).imp(Z.a5.t0 + .2, 'nicken', .6, .7, 1); jona.blick(S.a6.t0 - .1, 'lars', .05).mimik(S.a6.t0, { hochL: .5, lid: .95 }).blick(Z.a6.t0 + .3, HINTEN, .3).pose(Z.a6.t0, 'offenR', .4).pose(S.b1.t0 - .05, 'haengen', .05);
+      lars.blick(S.a5.t0 - .1, HINTEN, .05).mimik(S.a5.t0, { lid: .72, ernst: .3 }).blick(Z.a5.t0 + .1, [-.62, 1.55, -1.9], .3).imp(Z.a5.t0 + .2, 'nicken', .6, .7, 1); jona.blick(S.a6.t0 - .1, 'lars', .05).mimik(S.a6.t0, { hochL: .5, lid: .95 }).blick(Z.a6.t0 + .3, HINTEN, .3).pose(Z.a6.t0, 'offenR', .4).pose(S.b1.t0 - .05, 'haengen', .05);
       M.blick(S.m2.t0 - .1, [-1.6, 1.6, -1.2], .05).blick(S.m2.t0 + .3, [-.7, 1.5, .5], .4).mimik(S.m2.t0, { lid: .85, lach: .4 }).rumpf(Z.m2.t0 - .25, { vor: -.14 }, .25).rumpf(Z.m2.t1, {}, .3).mimik(Z.m2.t1, { lach: .8, lid: .6, unterlid: .5 }, .2).imp(Z.m2.t1 + .1, 'schulter', .6, .8);
-      lars.blick(S.a7.t0 - .1, HINTEN, .05).blick(S.a7.t0 + .18, 'jona', .25).mimik(S.a7.t0, { lid: .6, hoch: .3, ernst: .4 }).imp(Z.a7.t0, 'nicken', .5, .8, 1);
+      lars.blick(S.a7.t0 - .1, HINTEN, .05).blick(S.a7.t0 + .18, [-.70, 1.55, -1.9], .25).mimik(S.a7.t0, { lid: .6, hoch: .3, ernst: .4 }).imp(Z.a7.t0, 'nicken', .5, .8, 1);
       // Langer Ruelpser, allen fliegt das Gesicht weg
       jona.blick(S.b1.t0 - .1, HINTEN, .05).mimik(S.b1.t0, { hoch: .4, lach: .2 }).imp(Z.b1.t0 + .1, 'nicken', .5, .6, 1); M.blick(S.m3.t0 - .1, 'jona', .05).rumpf(S.m3.t0 + .1, { vor: -.24 }, .4).mimik(S.m3.t0, { lid: .5, hoch: .3 }).rumpf(Z.m3.t1 - .1, {}, .4);
       um.forEach((n, i) => { const t = S.m3b.t0; n.rumpf(t - E5, { vor: -.20 - .03 * (i % 3), seite: .04 * (i % 2 ? 1 : -1) }, E5).mimik(t - E5, { lid: .25, unterlid: .8, breit: .9, offen: .25, hoch: .5, schraeg: -.3 }, E5).rumpf(Z.m3.t1 + .08, {}, .4).mimik(Z.m3.t1 + .1, { lid: 1.2, hoch: .8 }, .35).blick(Z.m3.t1 + .3, 'eitel', .4); for (let k = 0; k < 9; k++) n.imp(t + k * .2, 'schulter', .2, .35); });
