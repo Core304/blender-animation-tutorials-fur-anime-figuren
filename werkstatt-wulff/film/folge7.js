@@ -1,7 +1,7 @@
 // Folge 7: Muruck – Regie (Text: folge7_text.js, Schauspiel: folge7_spiel.js, folge7_spiel2.js)
 import { zeilen, lachen } from './folge7_text.js'; export { zeilen, lachen };
 export const titel = 'FOLGE 7: MURUCK', naechste = ['ENDE', 'TEIL 1', 'FORTSETZUNG FOLGT'];
-const W1 = { fuell: 1.0, rim: 1.0 }, TL = { fuell: .8, rim: 1.0 }, NL = { fuell: 1.9, rim: 1.3 }, BL = { fuell: 1.9, rim: .5 }, WL = { fuell: .55, rim: .7 }, alle = ['lars', 'eitel', 'gino', 'finn', 'jona', 'sebastian', 'erhan', 'kuzey', 'mueser'];
+const W1 = { fuell: 1.0, rim: 1.0 }, TL = { fuell: .8, rim: 1.0 }, NL = { fuell: 1.9, rim: 1.3 }, BL = { fuell: 1.7, rim: .12 }, WL = { fuell: .55, rim: .7 }, alle = ['lars', 'eitel', 'gino', 'finn', 'jona', 'sebastian', 'erhan', 'kuzey', 'mueser'];
 const N = (n, wer, o = {}) => ({ n, block: o.block, z: [o.id || n], vor: .12, nach: .14, fig: [wer], licht: W1, ...o, k: { auf: wer, ab: 1.08, win: .16, hoch: -.03, fov: 33, vers: [0, -.03, 0], ...(o.k || {}) }, k2: { ab: (o.k?.ab ?? 1.08) - .08, ...(o.k2 || {}) } });
 const M = (n, o = {}) => N(n, 'mueser', { ...o, k: { ab: 1.2, hoch: -.06, fov: 36, vers: [0, -.04, 0], ...(o.k || {}) } });
 const X = (n, pos, ziel, fov, o = {}) => ({ n, licht: TL, blende: .3, tiefe: 1.2, ...o, k: { pos, ziel, fov }, k2: o.k2 });
