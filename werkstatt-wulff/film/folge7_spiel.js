@@ -3,7 +3,7 @@ import { M7, alle, TROMMEL, lacht, trinkt, TISCH, GRINS, SCHRECK, grund, HD, stu
 import { teil2 } from './folge7_spiel2.js';
 export const bloecke = {
   // ---- Die Hand im Automaten ----
-  a: { set: kn, ding: { gino: { n: 'gin', bis: Z => Z.a4.t0 - .45 }, erhan: 'mopp', eitel: 'handy' },
+  a: { set: kn, ding: { gino: { n: 'gin', bis: Z => Z.a4.t0 - .752 }, erhan: 'mopp', eitel: 'handy' },
     rollen: { gino: { p: [3.42, .30], r: PI / 2, pose: 'bier' }, finn: { p: [3.25, -.85], r: 1.0 }, jona: { p: [2.62, -.45], r: 1.35 }, kuzey: { p: [2.55, 1.05], r: 1.9 }, lars: { p: [1.95, -1.30], r: 1.2, pose: 'verschraenkt' }, erhan: { p: [2.95, 1.75], r: 2.3, pose: 'mopp' }, mueser: { p: [1.85, .25], r: 1.55, pose: 'haengen' }, sebastian: { p: [1.25, -.60], r: 1.35 }, eitel: { p: [1.25, .95], r: 1.6, pose: 'handy', blick: 'handy', starr: 1 } },
     spiel(A, Z, S, fx) { grund(fx, 0); fx.dunkel = () => .40; fx.automat = () => ({ deckel: 1, zeig: ['LEER?', '', '#ff6a50', 1] }); const g = Z.a4.t0, AR = [4.12, .62, .2]; for (const n of alle) if (n != 'eitel') A[n].blick(-2, AR).mimik(-2, { hoch: .7, lid: 1.25, offen: .08, lach: 0 });
       const wink = t => .10 * Math.sin(t * 5.5), hoch = t => .045 * Math.cos((t - g - .02) * 11.02) * kl((t - g + .4) / .2) * (1 - sm((t - Z.a4.t1 - .1) / .3)); fx.frei = { arm: t => t < S.a4.t0 ? { p: [4.20, .52, .16], r: [0, -PI / 2 + wink(t), 0] } : { p: [4.00, .715 + hoch(t), .235], r: [-.50, -PI / 2, 0] }, flasche: t => t < S.a4.t0 ? { p: [4.085, .46, .15 + .05 * Math.sin(t * 5.5)], r: [0, 0, 0] } : null };
