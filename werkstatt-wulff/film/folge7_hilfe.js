@@ -1,0 +1,12 @@
+// Folge 7: Helfer fuer das Schauspiel
+export const PI = Math.PI, E5 = .0005, h = 'halle', kn = 'kantine', kl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = x => { x = kl(x); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k, hash = n => { const x = Math.sin(n * 127.1 + 3) * 43758.5453; return x - Math.floor(x); };
+export const M7 = [-.12, 1.6, -5.2], alle = ['lars', 'eitel', 'gino', 'finn', 'jona', 'sebastian', 'erhan', 'kuzey', 'mueser'], TROMMEL = [-.12, 1.25, -5.5];
+export const lacht = (A, n, t, d, i = 0) => { A[n].imp(t + .07 * (i % 4), 'lachen', d, .85 + .1 * (i % 3)).mimik(t + .06 * (i % 4), { lach: 1, unterlid: .8, lid: .5, hoch: .5, offen: .35, breit: .4, ernst: 0, schraeg: 0 }, .22).rumpf(t + .05 * (i % 3), { vor: i % 2 ? .24 : -.14, seite: .05 * (i % 3 - 1) }, .35).rumpf(t + d * .5, { vor: i % 2 ? .05 : .18, seite: -.05 * (i % 3 - 1) }, .5); };
+export const trinkt = (A, fx, L, nach = 'bier', vor = 'trinken') => { for (const [t, d] of L) A.gino.pose(t, vor, .28).mimik(t + .1, { lid: .35, hoch: .5, offen: .15, lach: 0 }, .2).rumpf(t, { vor: -.10 }, .3).pose(t + d, nach, .35).rumpf(t + d, {}, .3).mimik(t + d + .1, { lach: .5, lid: .75, hoch: .3 }, .3); fx.trinken = t => L.some(([a, d]) => t > a + .13 && t < a + d + .16); };
+export const TISCH = { links: 'KARL', rechts: 'WULFF', hand: [[2, '7'], [1, 'K'], [3, 'A']] }, GRINS = { lach: .8, offen: .22, breit: .5, lid: .9, hoch: .4 }, SCHRECK = { lid: 1.5, hoch: 1.1, offen: .55, breit: .3, lach: 0, ernst: 0 };
+export const grund = (fx, tag = 1) => { fx.ohneGold = () => true; fx.handy = () => ['tisch', 9, TISCH]; fx.haken = 0; if (tag) { fx.tag = 1; fx.strom = () => tag; } };
+export const HD = (film, n, q) => film.R[n].hand(q).p.toArray(), laenge = P => { let s = 0; for (let i = 1; i < P.length; i++) s += Math.hypot(...P[i].map((v, j) => v - P[i - 1][j])); return s; };
+export const stueck = (pts, L) => { const o = [pts[0]]; let s = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], d = Math.hypot(...b.map((v, j) => v - a[j])); if (s + d >= L) { const k = Math.max(.05, (L - s) / d); o.push(a.map((v, j) => v + (b[j] - v) * k)); return o; } o.push(b); s += d; } return o; };
+export const KLAPPE = [4.50, .50, .20], stufen = (...K) => t => { let v = K[0][1]; for (let i = 1; i < K.length; i++) if (t >= K[i - 1][0]) v = mix(K[i - 1][1], K[i][1], sm((t - K[i - 1][0]) / Math.max(1e-3, K[i][0] - K[i - 1][0]))); return v; };
+export const beide = (z, f, hh, c) => ({ z, f, h: hh, c });
+

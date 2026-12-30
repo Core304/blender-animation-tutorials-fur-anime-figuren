@@ -35,6 +35,8 @@ F = {
    sw=.185, breit=.95, bauch=.006, haut='#e2b09a', haar='#3a3430', braue='#332c28', falten=.55, ohr=1.0, frisur='kappe', helm=True, anzug=True, A=34),
  'mueser': dict(H=1.72, ks=1.13, kb=1.24, kinn=1.35, wange=1.9, fett=1., nase=dict(L=.046, w=1.45, hump=.0, drop=.002, tip=.029), auge=.036, iris='#5a7a52', lid=.46,
    sw=.250, breit=1.50, bauch=.27, haut='#e2a68c', haar='#4a3222', braue='#4a3020', falten=0., ohr=1.0, frisur='kappe', kappe=True, kappenfarbe='#1c2a44', brille='horn', stoppel=.55, latz=True, A=50),
+ 'wulff': dict(H=1.50, ks=1.02, kb=1.02, kinn=.92, wange=1.35, nase=dict(L=.058, w=1.55, hump=.004, drop=.006, tip=.033), auge=.039, iris='#4f8fc0', lid=.34,
+   sw=.170, breit=.96, bauch=.045, haut='#e6ac95', haar='#f2f1ec', braue='#f4f3ee', falten=1.1, ohr=1.40, frisur='opa', bart='voll', bartfarbe='#f1f0ea', bartdick=1.55, lang=True, A=36),
 }
 MW, MY, MH = .050, -.103, .0034          # Mund: halbe Breite, Hoehe, halber Schlitz
 
@@ -242,6 +244,12 @@ class Figur:
             s.straehnen(g, p, n, lambda a: V(0, -.75, -.7), .045, .0070, .012, wirr=.35)
             for x in np.linspace(-.05, .05, 7):
                 q = V(x, .19 - abs(x) * .55, .01 + s.r.uniform(-.02, .02)); s.straehnen(g, [q], [norm(q - V(0, .02, -.01))], lambda a: V(.8, .1, .25), .075, .0032, .011, k=.003, spitze=.7)
+        elif st == 'opa':       # Glatze vorn, langes weisses Haar steht seitlich und hinten ab
+            L = lambda p: np.minimum(s.haarlinie(p, .30, z0=.020), .100 - .55 * np.maximum(p[..., 2] + .02, 0) - p[..., 1])
+            g = s.schale(ss(-.004, .012, L(P)), .026); p, n = s.wurzeln(190, L)
+            s.straehnen(g, p, n, lambda a: V(np.sign(a[0]) * .55, .10 if a[1] > .03 else -.55, -.75), .085, .0120, .034, wirr=.45, kr=.25, spitze=.18)
+            for x in np.linspace(-.035, .035, 5):
+                q = V(x, .19 - abs(x) * .55, .0); s.straehnen(g, [q], [norm(q - V(0, .02, -.01))], lambda a: V(x * 12, .5, -.5), .085, .0038, .030, k=.003, spitze=.5)
         elif st == 'kurz':
             L = lambda p: s.haarlinie(p, .100, spitz=.7)
             g = s.schale(ss(-.003, .008, L(P)) * (.45 + .55 * ss(.02, .09, P[..., 1])), .0165); p, n = s.wurzeln(330, L)
@@ -267,7 +275,7 @@ class Figur:
             L = lambda p: np.minimum(s.haarlinie(p, .30, z0=.022), .066 - p[..., 1])
             g = s.schale(ss(-.004, .012, L(P)), .030); p, n = s.wurzeln(230, L)
             s.straehnen(g, p, n, lambda a: V(0, -.6, -.6), .036, .0115, .030, wirr=.7, kr=.5, spitze=.4)
-        if st in ('kurz', 'tolle', 'kamm', 'scheitel', 'rest', 'kappe', 'kranz'):
+        if st in ('kurz', 'tolle', 'kamm', 'scheitel', 'rest', 'kappe', 'kranz', 'opa'):
             o = c['ohr']; g.a = smax(g.a, -ell(spiegel(P), (.128 * c['kb'], -.004, .004), (.030, .036 * o, .023 * o)) * s.k, .005)
         v, f, nn = g.netz(.5); h = lin(c['haar']); q = (v - s.K) / s.k
         t = .82 + .30 * rauschen(q * V(1, .5, 1), 95, 3)[:, None]; s.teil('haar', 'haar', v, f, nn, np.clip(h * t, 0, 1), {'head': np.ones(len(v))}); s.felder.append(g)
@@ -367,9 +375,10 @@ class Figur:
         for q_, m in (('L', L), ('R', ~L)): w['clav' + q_] = c * r * cl * m; w['arm' + q_] = wa * m * (1 - fo); w['fore' + q_] = wa * m * fo
         return w
     def hemd(s):
-        c = s.c; hoch = s.y(.765); L = .185 * s.y(1); r0, r1 = .060 * (.4 + .6 * c['breit']), .068 * (.4 + .6 * c['breit']); lo, hi = s.koerperbox(.74, 1.38)
+        c = s.c; lg = c.get('lang'); hoch = s.y(.765); L = s.LW - .010 if lg else .185 * s.y(1); r0, r1 = .060 * (.4 + .6 * c['breit']), (.050 if lg else .068) * (.4 + .6 * c['breit']); lo, hi = s.koerperbox(.74, 1.38)
+        if lg: lo, hi = (lo[0] - .06, min(lo[1], s.W[1]) - .04, lo[2]), (hi[0] + .06, hi[1], hi[2])
         fe = Feld(lo, hi, .0046); P = fe.P; a = s.rumpf(P); arm, q = s.aermel(P, L, r0, r1); a = smin(a, arm, .050)
-        fe.a = a.astype(np.float32); s.falten_rumpf(fe); s.falten_aermel(fe, L, r0, r1, 5); s.roh = fe.a.copy()
+        fe.a = a.astype(np.float32); s.falten_rumpf(fe); s.falten_aermel(fe, L, r0, r1, 11 if lg else 5); s.roh = fe.a.copy()
         a = fe.a; sr = q[..., 1]; per = np.hypot(q[..., 0], q[..., 2]); 
         a = a - .0030 * np.exp(-((sr - L + .010) / .007) ** 4) * (per < .10) * (np.abs(P[..., 0]) > s.S[0]) # Saum am Aermel
         a = np.where(per < .13, smax(a, np.where(np.abs(P[..., 0]) > s.S[0] + .02, sr - L, -1), .004), a)
@@ -380,7 +389,7 @@ class Figur:
         a = np.maximum(a, -(np.maximum(np.hypot(P[..., 0], P[..., 2] + .008) - hr - .006, s.y(1.27) - P[..., 1])))
         R = np.hypot(P[..., 0], (P[..., 2] + .004) * .97) - hr - .015; ring = np.hypot(R, (P[..., 1] - (ky - .012 - .16 * P[..., 2])) * .62) - .0088; a = smin(a, ring, .005)
         fe.a = a.astype(np.float32); v, f, nn = fe.netz(.45); col = np.tile(lin(c.get('hemd', GRAU)), (len(v), 1)) * (.96 + .07 * rauschen(v, 22, 1)[:, None])
-        s.teil('hemd', 'stoff', v, f, nn, col, s.w_rumpf(v, r1)); s.felder.append(fe)
+        s.teil('hemd', 'stoff', v, f, nn, col, s.w_rumpf(v, .068, lang=True) if lg else s.w_rumpf(v, r1)); s.felder.append(fe)
         # Schild
         s.schild = s.brust(s.felder[-1])
     def brust(s, fe, x=.078, y=1.165):
@@ -418,7 +427,7 @@ class Figur:
             w[f'f{i}aL'] = a0 - b0; w[f'f{i}bL'] = b0; rest = rest - a0
         w['handL'] = rest; W = s.welt(L); R = np.stack([s.n, -s.a, V(0, 0, 1)]); N = nn @ R
         ao = s.ao_eigen(fe, v, nn)
-        weg = S < (LW - .085 if c.get('anzug') or s.name == 'kuehl' else .185 * s.y(1) - .055); f = f[~weg[f].all(1)]; u, f = np.unique(f, return_inverse=True); f = f.reshape(-1, 3); W, N, col, ao = W[u], N[u], col[u], ao[u]; w = {k_: q_[u] for k_, q_ in w.items()}   # Arm unter dem Aermel weglassen
+        weg = S < (LW - .085 if c.get('anzug') or c.get('lang') else .185 * s.y(1) - .055); f = f[~weg[f].all(1)]; u, f = np.unique(f, return_inverse=True); f = f.reshape(-1, 3); W, N, col, ao = W[u], N[u], col[u], ao[u]; w = {k_: q_[u] for k_, q_ in w.items()}   # Arm unter dem Aermel weglassen
         s.teil('armL', 'haut', W, f, N, col, w, ao=ao); s.teil('armR', 'haut', W * V(-1, 1, 1), f[:, ::-1], N * V(-1, 1, 1), col, {k.replace('L', 'R') if k.endswith('L') else k: q for k, q in w.items()}, ao=ao)
     def ao_eigen(s, fe, v, n):
         o = 0

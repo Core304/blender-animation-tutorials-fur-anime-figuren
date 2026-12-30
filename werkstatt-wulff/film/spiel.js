@@ -2,6 +2,7 @@
 import * as T from 'three'; import { posen } from './posen.js';
 const kl = T.MathUtils.clamp, D = Math.PI / 180, sm = x => { x = kl(x, 0, 1); return x * x * (3 - 2 * x); };
 const feder = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.2 * x) * Math.cos(x * 5.2) * (1 - x) ** .4;       // leichtes Ueberschwingen
+const lage = o => { if (o.U) { const y = new T.Vector3(...o.U).normalize(), z = new T.Vector3(...o.F).addScaledVector(y, -y.dot(new T.Vector3(...o.F))).normalize(); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(y, z), y, z)); } const e = o.e || [0, 0]; return new T.Quaternion().setFromEuler(new T.Euler(e[0], o.r || 0, e[1] || 0, 'YXZ')); };
 export const rausch = (t, s) => (Math.sin(t * 1.0 + s * 7.1) + Math.sin(t * 1.73 + s * 3.3) * .6 + Math.sin(t * .61 + s * 11.7) * .8) / 2.4;
 const hash = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
 const mixA = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), arr = c => Array.isArray(c) ? c : [c, c, c, c, c * .75];
@@ -22,13 +23,14 @@ export class Rolle {
     const z = ZEILEN.find(q => q.wer == F.name && t >= q.t0 - .12 && t <= q.t0 + q.dur + .12), red = z ? huelle(z, t) : 0, rs = z ? (huelle(z, t - .09) + huelle(z, t - .18) + red) / 3 : 0;
     // Ort und Gang
     let p = [...(o.p || [0, 0])], r = o.r || 0, tempo = 0; for (const k of this.sp.weg) { if (t < k.t) break; const x = kl((t - k.t) / k.d, 0, 1), q = p; p = mixA(q, k.v.p || q, k.v.gleich ? x : sm(x)); let dr = (k.v.r ?? r) - r; r += dr * sm(x); if (x > 0 && x < 1 && k.v.p) tempo = Math.hypot(k.v.p[0] - q[0], k.v.p[1] - q[1]) / k.d * Math.min(1, x * 6, (1 - x) * 6 + (k.v.gleich ? 1 : 0)); }
-    const wo0 = this.ort?.(t); if (wo0) { p = wo0.p; r = wo0.r ?? r; tempo = 0; }
-    F.wurzel.position.set(p[0], wo0?.y ?? o.y ?? 0, p[1]); F.wurzel.rotation.y = r; const at = Math.sin(t * 1.5 + nr) * .5 + .5, S = o.sitz;
+    const wo0 = this.ort?.(t); if (wo0) { p = wo0.P ? [wo0.P[0], wo0.P[2]] : wo0.p; r = wo0.r ?? r; tempo = wo0.tempo || 0; }
+    F.wurzel.position.set(p[0], wo0?.y ?? o.y ?? 0, p[1]); F.wurzel.rotation.set(0, r, 0); F.wurzel.scale.setScalar(wo0?.s || 1); if (wo0?.P) { const q = wo0.q || lage({ ...wo0, r }); F.wurzel.quaternion.copy(q); F.wurzel.position.set(...wo0.P).sub(new T.Vector3(0, wo0.piv || 0, 0).applyQuaternion(q)); } const at = Math.sin(t * 1.5 + nr) * .5 + .5, S = o.sitz;
     // Gang und Stand
     const ph = t * 7.2 * (o.eile || 1) + nr, g = kl(tempo / .9, 0, 1); let hx = .012 * rausch(t * .45, nr), hy = -.004 * at;
     if (S) { B.hips.position.y = S + .115 + hy; B.hips.position.z = -.02; for (const q of 'LR') { const s = q == 'L' ? 1 : -1; B['leg' + q].rotation.set(-1.47 + .02 * rausch(t * .4, nr + s), s * .16, 0, 'YXZ'); B['shin' + q].rotation.x = 1.38 + (o.bein == q ? -.25 : 0); B['foot' + q].rotation.x = .08; } B.hips.rotation.x = -.06; }
     else if (o.boden) { B.hips.position.y = o.boden; for (const q of 'LR') { const s = q == 'L' ? 1 : -1; B['leg' + q].rotation.set(-1.55, s * (.10 + .05 * hash(nr + s)), 0, 'YXZ'); B['shin' + q].rotation.x = .06; B['foot' + q].rotation.set(-.10 + .05 * rausch(t * .6, nr + s), s * .25, 0); } B.hips.rotation.x = -.10; }
     else { B.hips.position.x += hx * (1 - g); B.hips.position.y += hy - .012 + g * .018 * Math.abs(Math.sin(ph)); for (const q of 'LR') { const s = q == 'L' ? 1 : -1, w = Math.sin(ph + (s > 0 ? 0 : Math.PI)); B['leg' + q].rotation.set(-g * .42 * w - .03, 0, -hx / .8 * (1 - g) + s * .035); B['shin' + q].rotation.x = .05 + g * (.10 + .55 * Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI)))); B['foot' + q].rotation.x = -.02 + g * .1 * w; } B.hips.rotation.y = g * .07 * Math.sin(ph); }
+    const be = this.beine?.(t); if (be) ['L', 'R'].forEach((q, i) => { B['leg' + q].rotation.set(be[i * 2], (i ? -1 : 1) * (be[4] || 0), (i ? -1 : 1) * (be[5] || 0), 'YXZ'); B['shin' + q].rotation.x = be[i * 2 + 1]; B['foot' + q].rotation.x = be[6] || .25; });   // [Oberschenkel L, Knie L, R, R, auswaerts, Spreizung, Fuss]
     // Impulse: nicken, zucken, lachen, schuetteln, stolz
     const I = { nick: 0, schutt: 0, zuck: 0, lach: 0, ruck: 0 }; for (const k of this.sp.imp) { const x = (t - k.t) / k.d; if (x < 0 || x > 1) continue; const e = Math.sin(Math.PI * x); const s = k.v.s ?? 1; if (k.v.a == 'nicken') I.nick += s * .13 * Math.sin(x * Math.PI * 2 * (k.v.n || 2)) * e; if (k.v.a == 'schuetteln') I.schutt += s * .24 * Math.sin(x * Math.PI * 2 * (k.v.n || 2)) * e; if (k.v.a == 'schulter') I.zuck += s * e; if (k.v.a == 'lachen') I.lach += s * e * Math.sin(t * 31) * .5 + s * e * .5; if (k.v.a == 'schreck') I.ruck += s * Math.exp(-x * 5) * Math.min(1, x * 14); }
     const ru = this.falte('rumpf', t, { vor: 0, seite: 0, dreh: 0, ...(o.rumpf || {}) }, (a, b, k) => ({ vor: a.vor + ((b.vor ?? 0) - a.vor) * k, seite: a.seite + ((b.seite ?? 0) - a.seite) * k, dreh: a.dreh + ((b.dreh ?? 0) - a.dreh) * k }));

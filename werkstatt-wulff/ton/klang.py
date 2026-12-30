@@ -210,6 +210,21 @@ def gummi(): d = .8; t = T(d); return ein((np.sign(np.sin(2 * np.pi * np.cumsum(
 def druck(): d = .85; t = T(d); return ein(bp(R(d), 1500, 6000) * (np.sin(2 * np.pi * 34 * t) > 0) * np.interp(t, [0, .03, .75, d], [0, 1, 1, 0]))
 @k
 def schleif(): d = 1.0; t = T(d); return ein(bp(R(d), 200, 1500) * np.sin(np.pi * t / d) ** .7 * (1 + .3 * np.sin(2 * np.pi * 17 * t)))
+@k
+def zieh(): d = 1.1; t = T(d); r = .5 + .5 * np.sin(2 * np.pi * (9 * t + 1.2 * np.sin(2 * np.pi * 1.7 * t))); return ein(bp(R(d), 350, 2600) * np.sin(np.pi * t / d) ** .8 * (.25 + r ** 3) + tp(R(d), 300) * np.sin(np.pi * t / d) * .9, .05, .1)   # Bart rutscht durch Haende
+@k
+def drift():   # Rollen quietschen in der Kurve
+    d = 1.5; t = T(d); f = 1150 + 260 * np.sin(np.pi * t / d) + 38 * np.sin(2 * np.pi * 23 * t) + 20 * np.sin(2 * np.pi * 7 * t); p = 2 * np.pi * np.cumsum(f) / SR; x = np.tanh(2.2 * (np.sin(p) + .6 * np.sin(1.503 * p + 1))) * .4 + bp(R(d), 700, 3200) * .5; return hall(ein(x * np.sin(np.pi * np.minimum(t / d * 1.1, 1)) ** .5, .03, .2), HALL, .25)
+@k
+def kreisel():   # etwas Schweres kreist durch die Luft
+    d = 9.0; t = T(d); h = (.5 + .5 * np.sin(2 * np.pi * t / 1.55)) ** 2.2; return ein(tp(R(d), 420) * (.4 + 1.6 * h) + bp(R(d), 400, 1500) * h * .55 + .25 * np.sin(2 * np.pi * np.cumsum(62 + 14 * h) / SR) * (.4 + h), .3, .5)
+@k
+def schwall():   # Schaum bricht los
+    d = 3.2; t = T(d); bl = np.zeros(len(t))
+    for _ in range(260): i = rng.integers(int(.1 * SR), int(2.9 * SR)); n = int(rng.uniform(.012, .05) * SR); u = np.arange(n) / SR; q = np.sin(2 * np.pi * (rng.uniform(350, 1500) + 4000 * u) * u) * np.sin(np.pi * np.arange(n) / n); m = min(n, len(bl) - i); bl[i:i + m] += q[:m] * rng.uniform(.03, .16)
+    return hall(ein(tp(R(d), 700) * 3 * ab(t, 1.6) * np.minimum(t / .08, 1) + hp(R(d), 2600) * .35 * ab(t, 1.1) + np.sin(2 * np.pi * np.cumsum(34 + 70 * ab(t, 7)) / SR) * ab(t, 2.6) + bl, .01, .4), HALL, .25)
+@k
+def tropf(): d = .5; t = T(.10); f = 620 + 1500 * (t / .1) ** 2; return hall(lege(d, (0, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / .1) ** .7 * ab(t, 14), 1)), HALL, .35)
 def bett(name, d):
     """Raumton unter der Szene"""
     x = tp(R(d), 220) * .5 + bp(R(d), 200, 1400) * .05; t = T(d)

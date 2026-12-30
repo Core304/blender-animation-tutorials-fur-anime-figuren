@@ -1,7 +1,7 @@
 """Echtes Lachen einer Folge. python3 ton/lachen.py folge5 -> build/ton/<folge>/<id>.wav, Eintraege in ruelps.json (Dauer, Huelle)
    Vorlagen: ton/echt/*.flac (CC0). Jede Figur hat ihr eigenes Lachen: Nummer, Tempo (<1 tiefer)."""
 import json, os, subprocess, sys, numpy as np, soundfile as sf; from scipy.signal import butter, sosfilt, sosfiltfilt, stft, istft
-SR = 48000; WER = {'mueser': ('119459', .80), 'jona': ('380100', .93), 'gino': ('203719', .92), 'sebastian': ('190627', .88), 'erhan': ('190627', .78), 'kuzey': ('267159', .95), 'lars': ('148915', .90), 'eitel': ('421723', .90)}
+SR = 48000; WER = {'mueser': ('119459', .80), 'jona': ('380100', .93), 'gino': ('203719', .92), 'sebastian': ('190627', .88), 'erhan': ('190627', .78), 'kuzey': ('267159', .95), 'lars': ('148915', .90), 'eitel': ('421723', .90), 'wulff': ('421723', 1.12)}
 f = lambda x, a, art: sosfilt(butter(2, a, art, fs=SR, output='sos'), x)
 def ruhig(x):   # Rauschen der Aufnahme leise machen
     F, t, S = stft(x, SR, nperseg=2048, noverlap=1536); A = np.abs(S); r = np.percentile(A, 12, axis=1, keepdims=True) * 1.8; g = np.clip(1 - (r / (A + 1e-9)) ** 2, .06, 1); g = np.apply_along_axis(lambda q: np.convolve(q, np.ones(3) / 3, 'same'), 1, g); return istft(S * g, SR, nperseg=2048, noverlap=1536)[1]

@@ -33,6 +33,7 @@ function einfarbig(g, hex, ao = 1) { const c = new T.Color(hex), n = g.attribute
 
 // Zaehne: einzelne Schneide-, Eck- und Backenzaehne auf einem Bogen, mit Zahnfleisch. Jeder hat sein eigenes Gebiss.
 const GEBISS = {
+  wulff: { },
   lars: { farbe: '#efe6d2' }, eitel: { farbe: '#f3eee0', glatt: 1 }, gino: { farbe: '#ead9b4', schief: 1.1, kurz: -2 }, finn: { farbe: '#f4efe2', vorn: 1.16 }, jona: { farbe: '#fbf8f0', glatt: .7 }, sebastian: { farbe: '#efe5cf', eck: 1.18, schief: .5 },
   erhan: { farbe: '#f0e7d3', schief: .4 }, kuzey: { farbe: '#f1e8d4', spalt: .0024 }, kuehl: { farbe: '#fdfcf8', glatt: 1, vorn: 1.05 }, mueser: { farbe: '#dcc48a', schief: 1.7, fehlt: -2, gold: 3 },
 };

@@ -15,6 +15,7 @@ S = {
  'kuehl': ('A middle-aged man with a very nasal, haughty, sharp, pinched and rather high tenor voice. Arrogant, impatient, condescending, precise clipped diction, a pompous department manager.', 'So geht das nicht, meine Herren. Das ist alles völlig falsch. Wenn man hier nicht alles selbst macht, dann funktioniert in dieser Abteilung überhaupt nichts.'),
 }
 S['mueser'] = ('A very big, heavy, jolly middle-aged man with a very deep, round, rumbling bass voice from a huge belly. Good-natured, cosy, unhurried, content, a bit short of breath, chuckling warmth, deadpan and dry.', 'Also ich sag mal so. Wenn man Hunger hat, dann muss man was essen. Und wenn man keinen Hunger hat, dann isst man eben, bis er wiederkommt.')
+S['wulff'] = ('A very old, tiny, kind-hearted grandpa with a high, thin, wobbly, slightly hoarse and breathy voice. Cheerful, sweet, cosy, unhurried storyteller, twinkling and mischievous, a gentle old wizard.', 'Ach, da seid ihr ja. Ich habe schon ein bisschen gewartet, aber das macht gar nichts. Ich hatte Kekse dabei, und es war immer schön warm.')
 S.pop('kuezey')
 if __name__ == '__main__':
     from qwen_tts import Qwen3TTSModel
