@@ -10,7 +10,7 @@
 | 4 | Ich mache das selbst | Eingeschlossen mit dem zehnten Mann: Müser. Kühl will die Tür selbst öffnen, dreimal. |
 | 5 | Null Volt | Sechs Uhr morgens. Kühl fährt zur Schulung, Müser ist Chef, eine Wurst repariert das Kabel, und die Tür kommt auf dem Kopf wieder rein. |
 | 6 | Leergut | Maschine 7 pustet allen richtige Zähne ins Gesicht. Ginos 800 Pfandflaschen sind weg, Lars ermittelt in der Kantine, und der Pfandautomat hat Blähungen. |
-| 7 | Muruck | Erhan hat einen ganzen Tag lang recht. |
+| 7 | Muruck (Ende Teil 1, 7 Minuten) | Aus dem Automaten kommt nur Bart. Dahinter: Opa Wulff, der seit 1997 in Maschine 7 wartet. Erhan hatte von Anfang an recht. |
 | 8 | Eitels letzter Stich | Eitels letzte Schicht und Wulffs letzte Karte. |
 
 ## Immer gleich
@@ -34,6 +34,8 @@
 - **Anfang Folge 6:** Sieben Uhr, die Frühschicht kommt, alle neun stehen vor der offenen Maschine 7.
 - **Ende Folge 6:** Der Dampf aus Maschine 7 hat allen Zähne gegeben. Müsers Goldzahn war eine Sicherung (16 Ampere), Sebastian hat ihn mit der Zange gezogen, er steckt jetzt im Pfandautomaten. Ginos 800 Flaschen waren immer dieselben zwölf: Automat, Rohr, Maschine 7, zurück ins Regal. Die 200 Euro Pfand zahlt Herr Kühl. Der ruft an: Herr Wulff ist weg, „er muss noch Leergut abholen“. Erhan sagt voraus, dass das Licht ausgeht und dass es klopft, beides stimmt. Aus der Klappe des Automaten kommt eine Hand im grauen Ärmel mit einer Flasche, auf der Anzeige steht „HALLO WULFF!“.
 - **Anfang Folge 7:** Kantine, dunkel, Rollläden unten, acht Uhr. Die Hand schaut aus dem Automaten. Müser fehlt ab jetzt der Goldzahn (`fx.ohneGold`). Erhan hat ab jetzt recht.
+- **Ende Folge 7 (Ende Teil 1):** Wulff ist ein kleiner alter Opi mit meterlangem, frisch gewaschen riesig flauschigem Bart. Lars hat 1997 „Warte kurz“ gesagt und ist in den Feierabend gegangen. Im Bart war alles, was je verschwunden ist (Flaschenöffner, Locher, Herz Ass, Kühls Zimmerpflanze, Schnitzel). Wulff war per Telefon der Kursleiter von Kühl. Maschine 7 läuft wieder: Seit 1997 war nur der Stecker draußen, vorhin lief sie mit Müser. Was „Muruck“ heißt, bleibt offen, weil Kühl mit seinem Zertifikat hereinplatzt.
+- **Opa Wulff:** Figur `wulff`, Stimme `wulff.flac`, grauer Langarmpullover. Bart: `fx.bart(t)` (langer Bart als Weg aus Punkten), `fx.wolke` (flauschige Wolke am Kinn, etwa .65 bis .70, größer verdeckt sie den Mund).
 - **Zähne:** einzeln, bei jedem anders (`GEBISS` in `film/figur.js`): Müser gelb, schief, eine Lücke; Kuzey Lücke vorn; Gino ein kurzer; Jona und Kühl strahlend weiß.
 - **Läuft weiter:** Lars fasst sich an die Brille, wenn er etwas verschweigt. Erhan hatte recht (der Bube). Eitels Mitspieler heißt Horst.
 
@@ -48,6 +50,7 @@ Vorher `export FOLGE=folgeN`.
    Lachen: Zeilen mit `ha(…)`, nach `ruelps.py` einmal `ton/lachen.py folgeN` laufen lassen. Mitlachen im Hintergrund: Geräusch `lach:<figur>` oder `gruppe`.
    Neu ab Folge 5: `fx.tag` (Tageslicht), `fx.strom`, `boden` (auf dem Boden sitzen), `fx.kippe`/`fx.zug` (Müser raucht), `fx.trinken` (Gino trinkt), `fx.melder`, Zeilen mit `fern`.
    Neu ab Folge 6: Ort `kantine` (`film/kantine.js`) mit Pfandautomat (`fx.automat`), fliegende Flaschen (`fx.flaschen`, Helfer `flasche()` in `folge6_spiel.js`), `fx.dunkel` (Rollläden), `fx.spot` (Verhörlampe), `fx.schwingen`, `fx.glanz`, `fx.weiss`, `fx.altzahn`.
+   Neu ab Folge 7: `fx.ort` mit `P`/`e`/`U`/`F` (Figur frei im Raum drehen), `fx.beine`, `fx.flut` (Schaummeer), `fx.stecker`, `fx.schildab`, `fx.schild`, `fx.kantuer`, `fx.lampeweg`, `fx.ohnesaecke`. Auf einer Bank stehen: `y: .47` (nicht `boden`, das ist Sitzen). Folge 7: 427 Sekunden, Bild 1165 kbit, Takes von selbst. Nach `ruelps.py` immer auch `lachen.py`, sonst fehlt `l1`.
 5. Rückblick aus der letzten Folge (zurzeit nicht gewünscht): `film/archiv.py folgeN folgeM`.
 6. Zeitplan: `node film/stills.cjs build/st 270 plan`, Ton: `ton/mische.py folgeN build/plan_folgeN.json build/ton/folgeN.wav`.
 7. Prüfbilder: `film/blatt.sh <name> <breite> <einstellung:stelle> …` und `film/spruenge.sh` (findet Figuren, die im Bild springen), dann rendern: `python3 film/alles.py folgeN 4`.
