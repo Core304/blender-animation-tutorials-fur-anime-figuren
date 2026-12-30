@@ -36,6 +36,6 @@ def alle():
 if __name__ == '__main__':
     out = {}
     for k, y in alle().items():
-        y = np.asarray(y, float); rms = np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2)); y = np.tanh(y * ({'m9': .24, 'm4': .10, 'm7': .10, 'm10': .10, 'm14': .16, 'bo': .22, **({'m2': .20} if folge == 'folge6' else {})}.get(k, .15) / rms) * 1.05) / 1.05; m = min(3000, len(y) // 4); y[-m:] *= np.linspace(1, 0, m); sf.write(f'build/ton/{folge}/{k}.wav', y, SR)
+        y = np.asarray(y, float); rms = np.sqrt(np.mean(y[np.abs(y) > .02 * np.abs(y).max()] ** 2)); y = np.tanh(y * ({'m9': .24, 'm4': .10, 'm7': .10, 'm10': .10, 'm14': .16, 'bo': .22, 'br': .24, **({'m2': .20} if folge == 'folge6' else {})}.get(k, .15) / rms) * 1.05) / 1.05; m = min(3000, len(y) // 4); y[-m:] *= np.linspace(1, 0, m); sf.write(f'build/ton/{folge}/{k}.wav', y, SR)
         h = np.sqrt(np.maximum(sosfiltfilt(butter(2, 11, fs=SR, output='sos'), y ** 2), 0)); h = np.clip(h / np.percentile(h, 93), 0, 1)[::800]; out[k] = dict(dur=round(min(len(y) / SR, (np.where(h > .10)[0][-1] + 4) / 60), 3), huelle=[round(float(v), 2) for v in h]); print(k, out[k]['dur'], 'Spitze', round(float(np.abs(y).max()), 2))
     json.dump(out, open(f'build/ton/{folge}/ruelps.json', 'w'))
