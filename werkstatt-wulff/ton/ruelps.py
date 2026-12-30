@@ -22,7 +22,7 @@ def sprich(wort, traeger, form=.88, streck=1.35):   # Wort mit Ruelps statt Stim
 def alle():
     lang = lade('391296'); R = {}
     if folge == 'folge6': return {'m1': dick(lade('277044')), 'm2': dick(reihe(lade('346022', .80), lang))}
-    if folge == 'folge7': mb = reihe(lade('346022', .72), lade('345731', .70)); t = np.arange(len(mb)) / SR; return {'bo': hall(f(dick(mb * (1 + .25 * np.sin(2 * np.pi * 47 * t)), 2.3), 2600, 'low'), HALL, .55)[:len(mb) + int(.8 * SR)]}   # aus Maschine 7
+    if folge == 'folge7': mb = reihe(lade('346022', .72), lade('345731', .70)); t = np.arange(len(mb)) / SR; return {'br': dick(lade('346022', .88)), 'bo': hall(f(dick(mb * (1 + .25 * np.sin(2 * np.pi * 47 * t)), 2.3), 2600, 'low'), HALL, .55)[:len(mb) + int(.8 * SR)]}   # aus Maschine 7
     if folge == 'folge5': return {'m1': dick(lade('346022')), 'm2': lade('245742', .95), 'm3': dick(reihe(lang, lade('416969', .92)))}
     R['m1'] = dick(lade('346022')); R['m2'] = dick(lade('221516')); R['m3'] = dick(reihe(lang, lade('416969', .92))); R['m4'] = lade('245742', .95); R['m5'] = dick(lade('232451'))
     mw, sr = sf.read('ton/ruelps/muruck.flac'); R['m6'] = dick(sprich(mw / np.abs(mw).max(), lade('346022', .9, .2, 1.4), .88, 1.9), 2.2)

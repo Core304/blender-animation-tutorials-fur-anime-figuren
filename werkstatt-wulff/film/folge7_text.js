@@ -32,9 +32,18 @@ export const zeilen = [
   z('o16', 'jona', 'Und wie sind Sie in die Maschine gekommen?'), z('o17', 'wulff', 'Da fragt ihr am besten den Lars.'), z('o18', 'lars', 'Es war siebenundneunzig. Er sollte nur kurz die Dichtung festhalten.'), z('o19', 'sebastian', 'Und dann?'),
   z('o20', 'lars', 'Dann habe ich gesagt: Warte kurz. Ich bin gleich wieder da.'), z('o21', 'finn', 'Und dann?'), z('o22', 'lars', 'Dann war Feierabend.'), z('o23', 'jona', 'Und Sie haben die ganze Zeit gewartet?'), z('o24', 'wulff', 'Na ja. Er hat ja gesagt: kurz.'),
   z('o25', 'lars', 'Es tut mir leid, Wulff.'), z('o26', 'wulff', 'Ach was. Guck mal. Die Dichtung hält.'), z('o27', 'finn', 'Aber Sie waren doch der Kursleiter von Herrn Kühl!'), z('o28', 'wulff', 'Ja. Per Telefon. In der Trommel ist der Empfang super.'),
+  // Maschine 7 wird repariert
+  z('g1', 'finn', 'Dann reparieren wir die Maschine jetzt!'), z('g2', 'lars', 'Halt. Erst lesen wir die Anleitung.'), z('g3', 'eitel', 'Die liegt unter dem Tisch. Der hat gewackelt.'), z('g4', 'wulff', 'Das ist ein Ring. Der kommt da rein. Fertig.'), z('g5', 'kuzey', 'Zack, zack, dicht!'), z('g6', 'finn', 'Und einschalten!'),
+  z('g7', 'lars', 'Rein technisch gesehen müsste sie jetzt laufen.'), z('g8', 'sebastian', 'Tut sie aber nicht.'), z('g9', 'erhan', 'Stecker.'), z('g10', 'lars', 'Nein, Erhan. Das wäre ja viel zu einfach.'), z('g11', 'erhan', 'Stecker.'),
+  z('g12', 'jona', 'Der liegt da seit siebenundneunzig?'), z('g13', 'wulff', 'Ich dachte, das gehört so.'), z('g14', 'finn', 'Moment. Und womit lief die dann vorhin?'), z('g15', 'mueser', 'Mit mir.'), rp('br', 'BÖÖÖ', 1.0),
+  z('g16', 'gino', 'Sie läuft! Darauf trinke ich!'), z('g17', 'jona', 'Du trinkst doch auf alles.'), z('g18', 'gino', 'Stimmt. Darauf auch.'), z('g19', 'wulff', 'Schön leise. Da könnte ich glatt wieder einziehen.'), z('g20', 'finn', 'Nein!'),
   z('o29', 'erhan', 'Ich habe es jeden Tag gesagt. Da klopft einer.'), z('o30', 'jona', 'Erhan. Es tut uns leid. Du hattest die ganze Zeit recht.'), z('o31', 'erhan', 'Das habe ich auch gesagt.'), ha('l2', 'wulff', 'HIHI-HIHI', 1.3),
   // Was heisst Muruck?
-  z('n1', 'gino', 'Auf Opa Wulff!'), ha('l3', 'gino', 'HAHA-HAHA', 1.3), z('n2', 'mueser', 'Das Essen ist fertig!'), z('n3', 'finn', 'Der Teller ist aber leer.'), z('n4', 'mueser', 'Ich habe schon mal probiert.'), z('n5', 'erhan', 'Es gibt nichts. Habe ich gesagt.'), ha('l4', 'mueser', 'HAHA-HAHA-HAHA', 1.8),
+  z('n1', 'gino', 'Auf Opa Wulff!'), ha('l3', 'gino', 'HAHA-HAHA', 1.3),
+  z('h1', 'wulff', 'Und? Was habe ich alles verpasst?'), z('h2', 'lars', 'Telefone haben jetzt kein Kabel mehr.'), z('h3', 'wulff', 'Und wie findet man die dann wieder?'), z('h4', 'finn', 'Gar nicht.'), z('h5', 'eitel', 'Man kann darauf Skat spielen.'), z('h6', 'wulff', 'Ganz allein? Das setzt sich nicht durch.'),
+  z('h7', 'kuzey', 'Und die Mark ist weg!'), z('h8', 'wulff', 'Wer hat sie genommen?'), z('h9', 'gino', 'Ich war das nicht!'), z('h10', 'wulff', 'Und was kostet jetzt ein Eis?'), z('h11', 'sebastian', 'Zwei Euro. Pro Kugel.'), z('h12', 'wulff', 'Ich gehe wieder rein.'),
+  z('h13', 'gino', 'Hier, Opa. Trink erst mal einen.'), z('h14', 'wulff', 'Ist der auch von siebenundneunzig?'), z('h15', 'gino', 'Nein. Der ist von heute früh.'),
+  z('n2', 'mueser', 'Das Essen ist fertig!'), z('n3', 'finn', 'Der Teller ist aber leer.'), z('n4', 'mueser', 'Ich habe schon mal probiert.'), z('n5', 'erhan', 'Es gibt nichts. Habe ich gesagt.'), ha('l4', 'mueser', 'HAHA-HAHA-HAHA', 1.8),
   z('n6', 'wulff', 'Sag mal, Erhan. Was heißt eigentlich Muruck?'), z('n7', 'gino', 'Ein Tropfen.'), z('n8', 'jona', 'Das hat ihn noch nie jemand gefragt.'), z('n9', 'erhan', 'Endlich. Endlich fragt mal einer.'), z('n10', 'erhan', 'Also. Muruck, das heißt'),
   z('n11', 'kuehl', 'Ich bin wieder da! Und ich habe ein Zertifikat!'), z('n12', 'finn', 'Und was heißt das jetzt?'), z('n13', 'erhan', 'Muruck.'),
 ];
