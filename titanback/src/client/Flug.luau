@@ -80,11 +80,15 @@ function Flug.starte(k: WesenBau.Koerper, von: Vector3, richtung: Vector3, weite
 				continue
 			end
 			local lose = string.sub(g.art, 1, 3) == "arm" or string.sub(g.art, 1, 4) == "bein" or string.sub(g.art, 1, 7) == "fluegel"
-			if lose and p.Size.Y > 1 then
+			if g.an then
+				local naht = Instance.new("WeldConstraint")
+				naht.Part0, naht.Part1 = g.an, p
+				naht.Parent = p
+			elseif lose and p.Size.Y > 1 then
 				local ar, ap = Instance.new("Attachment"), Instance.new("Attachment")
 				local welt = (rumpf.CFrame * (k.glieder[1].cf:Inverse() * CFrame.new(g.gelenk))).Position
 				ar.Position = rumpf.CFrame:PointToObjectSpace(welt)
-				ap.Position = Vector3.new(0, p.Size.Y / 2, 0)
+				ap.Position = (g.cf:Inverse() * CFrame.new(g.gelenk)).Position
 				ar.Parent, ap.Parent = rumpf, p
 				local gelenk = Instance.new("BallSocketConstraint")
 				gelenk.Attachment0, gelenk.Attachment1 = ar, ap

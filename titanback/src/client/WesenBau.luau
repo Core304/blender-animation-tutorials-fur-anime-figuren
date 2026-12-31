@@ -2,8 +2,9 @@
 -- Koerper der Monster: kantig, dunkelrot, leuchtende Augen, lange Arme.
 -- Blickrichtung ist -Z, Ursprung liegt zwischen den Fuessen.
 local Bau = require(script.Parent.Bau)
+local Modelle = require(script.Parent.Modelle)
 
-export type Glied = { p: BasePart, cf: CFrame, art: string, gelenk: Vector3 }
+export type Glied = { p: BasePart, cf: CFrame, art: string, gelenk: Vector3, an: BasePart? }
 export type Koerper = { modell: Model, glieder: { Glied }, rumpf: BasePart, licht: { BasePart } }
 
 local WesenBau = {}
@@ -15,7 +16,52 @@ local AUGE = Color3.fromRGB(255, 214, 72)
 local PLASTIK = Enum.Material.SmoothPlastic
 local NEON = Enum.Material.Neon
 
+-- Fassung aus Blender. "_licht"-Teile haengen am gleichnamigen Koerperteil.
+local function ausModell(typ: string, eltern: Instance, teile: { Modelle.Teil }): Koerper
+	local modell = Instance.new("Model")
+	modell.Name = typ
+	local glieder: { Glied } = {}
+	local licht: { BasePart } = {}
+	local nach: { [string]: BasePart } = {}
+	for _, t in teile do
+		local p = t.vorlage:Clone()
+		local art = string.gsub(t.name, "_%a+%d*$", "")
+		p.CFrame = CFrame.new(t.mitte)
+		p.Parent = modell
+		if art == "beute" then
+			p.Transparency = 1
+		end
+		if t.licht then
+			table.insert(licht, p)
+		elseif t.name == art then
+			nach[art] = p
+		end
+		-- Der Rumpf muss vorn stehen, daran richtet sich alles aus
+		table.insert(glieder, if t.name == "rumpf" then 1 else #glieder + 1, { p = p, cf = CFrame.new(t.mitte), art = art, gelenk = t.gelenk or t.mitte })
+	end
+	for _, g in glieder do
+		local an = nach[g.art]
+		if an and an ~= g.p then
+			g.an = an
+		end
+	end
+	local rumpf = nach.rumpf
+	modell.PrimaryPart = rumpf
+	modell.Parent = eltern
+	return { modell = modell, glieder = glieder, rumpf = rumpf, licht = licht }
+end
+
+function WesenBau.vorladen()
+	for _, typ in { "kraxler", "flatterer", "zuender", "dieb", "brocken", "koenig" } do
+		Modelle.lade(typ)
+	end
+end
+
 function WesenBau.baue(typ: string, eltern: Instance): Koerper
+	local fertig = Modelle.bereit(typ)
+	if fertig then
+		return ausModell(typ, eltern, fertig)
+	end
 	local modell = Instance.new("Model")
 	modell.Name = typ
 	local glieder: { Glied } = {}

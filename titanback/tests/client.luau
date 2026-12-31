@@ -10,6 +10,7 @@ local roblox = require("@lune/roblox")
 math.randomseed(3)
 U.saat = 991
 U.neu(process.cwd)
+U.ohneMesh = process.env.OHNE_MESH ~= nil -- so, als fehle die Mesh-Freigabe
 U.game:GetService("Workspace"):SetAttribute("StartKm", tonumber(process.args[1]) or 0)
 local kamera = roblox.Instance.new("Camera")
 kamera.ViewportSize = roblox.Vector2.new(1280, 720)

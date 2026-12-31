@@ -119,10 +119,10 @@ U.signal = signal
 for klasse, liste in {
 	RunService = { "Heartbeat", "RenderStepped", "PreSimulation", "PreRender", "PostSimulation" },
 	Players = { "PlayerAdded", "PlayerRemoving" },
-	Player = { "CharacterAdded", "CharacterRemoving" },
+	Player = { "CharacterAdded", "CharacterRemoving", "CharacterAppearanceLoaded" },
 	RemoteEvent = { "OnServerEvent", "OnClientEvent" },
 	UnreliableRemoteEvent = { "OnServerEvent", "OnClientEvent" },
-	Instance = { "AttributeChanged", "ChildAdded", "ChildRemoved", "Changed", "Destroying" },
+	Instance = { "DescendantAdded", "AttributeChanged", "ChildAdded", "ChildRemoved", "Changed", "Destroying" },
 	UserInputService = { "InputBegan", "InputEnded", "InputChanged", "LastInputTypeChanged", "WindowFocusReleased" },
 	GuiButton = { "Activated", "MouseButton1Down", "MouseButton1Up" },
 	GuiObject = { "InputBegan", "InputEnded", "InputChanged" },
@@ -229,6 +229,56 @@ tu("Players", "GetPlayerByUserId", function(_, id)
 	end
 	return nil
 end)
+-- Meshes: gezaehlt und fuer die Vorschau aufgehoben (U.netze), so wie der Spielcode sie baut
+U.netze = {}
+tu("AssetService", "CreateEditableMesh", function()
+	if U.ohneMesh then
+		error("Mesh-Freigabe fehlt (Test)")
+	end
+	local em = { v = {}, n = {}, f = {}, d = {} }
+	function em:AddVertex(p)
+		table.insert(self.v, p)
+		return #self.v
+	end
+	function em:AddNormal(p)
+		table.insert(self.n, p)
+		return #self.n
+	end
+	function em:AddColor(c, a)
+		assert(a == 1)
+		table.insert(self.f, c)
+		return #self.f
+	end
+	function em:AddTriangle(a, b, c)
+		assert(self.v[a] and self.v[b] and self.v[c] and a ~= b and b ~= c, "Dreieck kaputt")
+		table.insert(self.d, { v = { a, b, c } })
+		return #self.d
+	end
+	function em:SetFaceNormals(i, l)
+		self.d[i].n = l
+	end
+	function em:SetFaceColors(i, l)
+		self.d[i].f = l
+	end
+	function em:Destroy()
+		self.weg = true
+	end
+	return em
+end)
+tu("AssetService", "CreateDataModelContentAsync", function(_, inhalt)
+	return "Success", inhalt
+end)
+tu("AssetService", "CreateMeshPartAsync", function(_, inhalt)
+	table.insert(U.netze, inhalt.em)
+	local p = roblox.Instance.new("MeshPart")
+	p.Transparency = 0
+	p.Massless = false
+	p:SetAttribute("__netz", #U.netze)
+	return p
+end)
+tu("Player", "HasAppearanceLoaded", function()
+	return false
+end)
 tu("Workspace", "GetServerTimeNow", function()
 	return U.zeit
 end)
@@ -315,7 +365,7 @@ end
 local wurzel = ...
 function U.neu(pfad)
 	local game = roblox.Instance.new("DataModel")
-	for _, d in { "Workspace", "Players", "ReplicatedStorage", "ServerScriptService", "RunService", "Lighting", "TweenService", "UserInputService", "SoundService", "StarterGui", "Debris", "LocalizationService", "ContentProvider", "GuiService", "ContextActionService" } do
+	for _, d in { "Workspace", "Players", "ReplicatedStorage", "ServerScriptService", "RunService", "Lighting", "TweenService", "UserInputService", "SoundService", "StarterGui", "Debris", "LocalizationService", "ContentProvider", "GuiService", "ContextActionService", "AssetService" } do
 		game:GetService(d)
 	end
 	-- Eigenschaften ohne Standardwert muss Lune einmal gesetzt bekommen
@@ -409,6 +459,11 @@ function U.neu(pfad)
 				return if typeof(b) == "Color3" then roblox.ColorSequence.new({ roblox.ColorSequenceKeypoint.new(0, a), roblox.ColorSequenceKeypoint.new(1, b) }) else roblox.ColorSequence.new(a)
 			end,
 		},
+		Content = {
+			fromObject = function(em)
+				return { em = em }
+			end,
+		},
 		ColorSequenceKeypoint = roblox.ColorSequenceKeypoint,
 		PhysicalProperties = roblox.PhysicalProperties,
 		Rect = roblox.Rect,
@@ -443,8 +498,7 @@ function U.neu(pfad)
 			end,
 		}, { __index = os }),
 		typeof = function(x)
-			local t = typeof(x)
-			return t
+			return if type(x) == "table" and x.em then "Content" else typeof(x)
 		end,
 	}
 	U.game, U.env, U.fordere, U.umgebung = game, env, fordere, env
@@ -474,6 +528,16 @@ function U.spieler(name, userId)
 	hrp.Size = Vector3.new(2, 2, 1)
 	hrp.CFrame = roblox.CFrame.new(0, 63, 0)
 	hrp.Parent = figur
+	for glied, y in { Head = 4.6, UpperTorso = 3.2, LowerTorso = 2.2, RightUpperArm = 3.37, LeftUpperArm = 3.37, RightLowerArm = 2.78, LeftLowerArm = 2.78, RightUpperLeg = 1.58, LeftUpperLeg = 1.58, RightLowerLeg = 0.8, LeftLowerLeg = 0.8 } do
+		local p = roblox.Instance.new("Part")
+		p.Name = glied
+		p.Transparency = 0
+		local s = if glied:sub(1, 5) == "Right" then 1 elseif glied:sub(1, 4) == "Left" then -1 else 0
+		local ruhe = roblox.CFrame.new(s * (if glied:find("Arm") then 1.5 else 0.5), y, 0)
+		p.CFrame = hrp.CFrame * roblox.CFrame.new(0, -3, 0) * ruhe
+		p:SetAttribute("ruhe", ruhe)
+		p.Parent = figur
+	end
 	local h = roblox.Instance.new("Humanoid")
 	h.MoveDirection = Vector3.zero
 	h.Parent = figur

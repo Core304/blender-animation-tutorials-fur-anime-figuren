@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Helden = require(ReplicatedStorage.Titanback.Helden)
 local Konfig = require(ReplicatedStorage.Titanback.Konfig)
 local Lage = require(script.Parent.Lage)
 local Spielfeld = require(script.Parent.Spielfeld)
@@ -50,6 +51,26 @@ local function insDeck(st: Stand, pos: Vector3, blick: Vector3)
 	end
 end
 
+-- Alle Avatare auf dieselben Standardmasse bringen, sonst sitzt der Held bei grossen oder
+-- schmalen Avataren schief. Kleidung und Haare bleiben, falls die Heldenmeshes nicht laden.
+local MASSE: { [string]: number } = { HeightScale = 1, WidthScale = 1, DepthScale = 1, HeadScale = 1, BodyTypeScale = 0, ProportionScale = 0, Head = 0, Torso = 0, LeftArm = 0, RightArm = 0, LeftLeg = 0, RightLeg = 0 }
+function SpielerDienst.vereinheitliche(figur: Model)
+	local mensch = figur:FindFirstChildOfClass("Humanoid")
+	if not mensch or mensch.RigType ~= Enum.HumanoidRigType.R15 then
+		return
+	end
+	local ok, grund = pcall(function()
+		local d = mensch:GetAppliedDescription()
+		for name, wert in MASSE do
+			(d :: any)[name] = wert
+		end
+		mensch:ApplyDescriptionAsync(d)
+	end)
+	if not ok then
+		warn("TITANBACK: Avatar-Masse nicht gesetzt: " .. tostring(grund))
+	end
+end
+
 function SpielerDienst.dazu(spieler: Player)
 	if staende[spieler] then
 		return
@@ -73,6 +94,18 @@ function SpielerDienst.dazu(spieler: Player)
 	}
 	spieler:SetAttribute("Zustand", "frei")
 	spieler:SetAttribute("Hoch", 0)
+	local vergeben = {}
+	for anderer in staende do
+		local h = anderer:GetAttribute("Held")
+		if type(h) == "string" then
+			vergeben[h] = true
+		end
+	end
+	spieler:SetAttribute("Held", Helden.freier(vergeben))
+	spieler.CharacterAppearanceLoaded:Connect(SpielerDienst.vereinheitliche)
+	if spieler.Character and spieler:HasAppearanceLoaded() then
+		task.spawn(SpielerDienst.vereinheitliche, spieler.Character)
+	end
 
 	local tafel = Instance.new("Folder")
 	tafel.Name = "leaderstats"

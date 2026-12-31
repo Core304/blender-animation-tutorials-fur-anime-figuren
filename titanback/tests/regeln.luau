@@ -90,6 +90,9 @@ for name in Segen.liste do
 end
 for _, ordner in { "client", "server" } do
 	for _, datei in fs.readDir("src/" .. ordner) do
+		if fs.isDir("src/" .. ordner .. "/" .. datei) then
+			continue
+		end
 		local s = fs.readFile("src/" .. ordner .. "/" .. datei)
 		for k in s:gmatch('Texte%.hole%("([%w_]+)"') do
 			pruefe("Text", Texte.alle[k], k)

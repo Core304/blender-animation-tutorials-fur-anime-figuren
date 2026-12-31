@@ -5,33 +5,81 @@ local serde = require("@lune/serde")
 local U = require("./umgebung")
 local M = {}
 function M.schreibe(U, datei)
-	local teile = {}
+	local teile, benutzt = {}, {}
+	-- Ohne Roblox-Physik zieht niemand die Schweissnaehte nach: Glieder hier in Pose stellen
+	local CF = require("@lune/roblox").CFrame
+	local gelenke = {
+		LowerTorso = { nil, 0, 2.2 }, UpperTorso = { "LowerTorso", 0, 2.4 }, Head = { "UpperTorso", 0, 4 },
+		RightUpperArm = { "UpperTorso", 1.25, 3.72 }, LeftUpperArm = { "UpperTorso", -1.25, 3.72 }, RightLowerArm = { "RightUpperArm", 1.42, 2.98 }, LeftLowerArm = { "LeftUpperArm", -1.42, 2.98 },
+		RightUpperLeg = { "LowerTorso", 0.5, 1.98 }, LeftUpperLeg = { "LowerTorso", -0.5, 1.98 }, RightLowerLeg = { "RightUpperLeg", 0.5, 1.15 }, LeftLowerLeg = { "LeftUpperLeg", -0.5, 1.15 },
+	}
+	local posen = {
+		{ UpperTorso = { 10, -10, 0 }, RightUpperLeg = { 95, 0, 0 }, LeftUpperLeg = { -10, 0, 0 }, LeftLowerLeg = { -12, 0, 0 }, RightUpperArm = { -46, 0, 40 }, RightLowerArm = { 50, 0, 0 }, LeftUpperArm = { 40, 0, -50 }, LeftLowerArm = { 50, 0, 0 } },
+		{ UpperTorso = { -10, 8, 0 }, RightUpperLeg = { -34, 0, 0 }, RightLowerLeg = { -40, 0, 0 }, LeftUpperLeg = { 38, 0, 0 }, LeftLowerLeg = { -20, 0, 0 }, RightUpperArm = { 50, 0, 10 }, RightLowerArm = { 60, 0, 0 }, LeftUpperArm = { -40, 0, -14 }, LeftLowerArm = { 40, 0, 0 } },
+	}
+	local function lage(glied, pose)
+		local g = gelenke[glied]
+		local w = pose[glied] or { 0, 0, 0 }
+		local m = CF.new(g[2], g[3], 0) * CF.Angles(math.rad(w[1]), math.rad(w[2]), math.rad(w[3])) * CF.new(-g[2], -g[3], 0)
+		return if g[1] then lage(g[1], pose) * m else m
+	end
 	for _, p in U.game:GetService("Workspace"):GetDescendants() do
 		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
 			local t = p.Transparency
 			if t < 0.98 then
 				local form = p.ClassName
-				local skala = nil
+				local cf = p.CFrame
+				for i, sp in U.alleSpieler do
+					if p:IsDescendantOf(sp.Character) then
+						local naht = p:FindFirstChildOfClass("Weld")
+						local glied = if naht then p.Name:gsub("Held_", ""):gsub("_%a+%d*$", "") else p.Name
+						if gelenke[glied] then
+							-- zurueck in die Ruhelage relativ zum Boden, dann Pose
+							local ruhe = sp.Character.HumanoidRootPart.CFrame * CF.new(0, -3, 0)
+							local grund = sp.Character[glied]
+							local alt = (grund:GetAttribute("ruhe") :: any)
+							cf = ruhe * lage(glied, posen[(i - 1) % #posen + 1]) * alt * (if naht then naht.C0 else CF.new())
+						end
+					end
+				end
+				local netz = p:GetAttribute("__netz")
+				if netz then
+					form = "Mesh"
+					benutzt[netz] = true
+				end
 				if form == "Part" then
 					form = p.Shape.Name
 				end
-				table.insert(teile, { f = form, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { p.CFrame:GetComponents() }, r = { p.Color.R, p.Color.G, p.Color.B }, m = p.Material.Name, t = t, n = p.Name })
+				table.insert(teile, { netz = netz, f = form, s = { p.Size.X, p.Size.Y, p.Size.Z }, c = { cf:GetComponents() }, r = { p.Color.R, p.Color.G, p.Color.B }, m = p.Material.Name, t = t, n = p.Name })
 			end
 		end
 	end
-	-- Spielerfiguren andeuten (der Test kennt nur den Wurzelteil)
-	local CF, V = require("@lune/roblox").CFrame, require("@lune/roblox").Vector3
-	local farben = { { 0.2, 0.55, 0.95 }, { 1, 0.42, 0.68 }, { 0.5, 0.85, 0.35 }, { 1, 0.62, 0.25 } }
-	for i, sp in U.alleSpieler do
-		local w = sp.Character.HumanoidRootPart.CFrame
-		for _, t in {
-			{ 0, 0.2, 0, 2, 2, 1, farben[i] }, { 0, 1.85, 0, 1.3, 1.2, 1.2, { 0.95, 0.82, 0.72 } }, { 0, 2.45, 0.1, 1.5, 0.5, 1.4, { 0.16, 0.12, 0.2 } },
-			{ -1.5, 0.2, 0, 1, 2, 1, farben[i] }, { 1.5, 0.2, 0, 1, 2, 1, farben[i] }, { -0.5, -1.8, 0, 0.95, 2, 1, { 0.16, 0.16, 0.26 } }, { 0.5, -1.8, 0, 0.95, 2, 1, { 0.16, 0.16, 0.26 } },
-		} do
-			local c = w * CF.new(t[1], t[2], t[3])
-			table.insert(teile, { f = "Block", s = { t[4], t[5], t[6] }, c = { c:GetComponents() }, r = t[7], m = "SmoothPlastic", t = 0, n = "Figur" })
+	local netze = {}
+	for i, em in U.netze do
+		if not benutzt[i] then
+			continue
 		end
+		local v, n, f = {}, {}, {}
+		for _, d in em.d do
+			for k = 1, 3 do
+				local p, q = em.v[d.v[k]], em.n[d.n[k]]
+				table.insert(v, math.round(p.X * 1e4) / 1e4)
+				table.insert(v, math.round(p.Y * 1e4) / 1e4)
+				table.insert(v, math.round(p.Z * 1e4) / 1e4)
+				table.insert(n, math.round(q.X * 1e3) / 1e3)
+				table.insert(n, math.round(q.Y * 1e3) / 1e3)
+				table.insert(n, math.round(q.Z * 1e3) / 1e3)
+				if d.f then
+					local c = em.f[d.f[k]]
+					table.insert(f, math.round(c.R * 255))
+					table.insert(f, math.round(c.G * 255))
+					table.insert(f, math.round(c.B * 255))
+				end
+			end
+		end
+		netze[tostring(i)] = { v = v, n = n, f = f }
 	end
+	fs.writeFile((datei:gsub("%.json$", "_netze.json")), serde.encode("json", netze))
 	fs.writeFile(datei, serde.encode("json", teile))
 	return #teile
 end
