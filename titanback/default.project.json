@@ -1,0 +1,35 @@
+{
+  "name": "TITANBACK",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false, "Gravity": 150, "FallenPartsDestroyHeight": -5000 }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "ShadowMap",
+        "ClockTime": 0,
+        "Ambient": [0.36, 0.3, 0.55],
+        "OutdoorAmbient": [0.42, 0.34, 0.66],
+        "Brightness": 2.2,
+        "GlobalShadows": true
+      }
+    },
+    "ReplicatedStorage": {
+      "Titanback": { "$path": "src/shared" },
+      "TitanbackNetz": {
+        "$className": "Folder",
+        "Ereignis": { "$className": "RemoteEvent" },
+        "Eingabe": { "$className": "RemoteEvent" },
+        "Lage": { "$className": "UnreliableRemoteEvent" },
+        "Fahrt": { "$className": "Configuration" }
+      }
+    },
+    "ServerScriptService": { "Titanback": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "$properties": { "CameraMaxZoomDistance": 38, "CameraMinZoomDistance": 12, "AutoJumpEnabled": false },
+      "StarterPlayerScripts": { "Titanback": { "$path": "src/client" } }
+    },
+    "SoundService": { "$properties": { "RespectFilteringEnabled": true } }
+  }
+}
